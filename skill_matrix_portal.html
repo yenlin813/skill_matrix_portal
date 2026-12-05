@@ -6,6 +6,7 @@
   <link rel="icon" type="image/png" href="./LOGO/chingluh_favicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
   <style>
     :root {
@@ -89,9 +90,17 @@
     </header>
 
     <!-- 角色權限範圍提示列（與 fuel-price-demo .scope 一致） -->
-    <div class="cl-scope">
-      <strong id="scope-role-title">系統管理員 (Admin)</strong>
-      <span id="scope-role-desc" class="text-[#35485a]">完整權限：可執行資料上傳解析、跨廠審核與拋轉 TTS、維護基礎主檔與語系翻譯</span>
+    <div class="cl-scope justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <strong id="scope-role-title">系統管理員 (Admin)</strong>
+        <span id="scope-role-desc" class="text-[#35485a]">完整權限：可執行資料上傳解析、跨廠審核與拋轉 TTS、維護基礎主檔與語系翻譯</span>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <span id="cloud-sync-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold whitespace-nowrap">🟡 雲端連線中...</span>
+        <button type="button" onclick="syncFromSupabase(true)" id="btn-cloud-refresh" class="px-2.5 py-0.5 rounded-md bg-white/90 hover:bg-white text-[#0b5d8f] border border-[#b6d4e8] text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+          ↻ 立即同步
+        </button>
+      </div>
     </div>
 
     <!-- 功能分頁導覽列（與 fuel-price-demo .tabs 一致） -->
@@ -1583,8 +1592,11 @@
       const uniqEmp = new Set(validList.map(r => r.emp_id)).size;
       const rowSummary = `${uniqEmp} 人 / ${(rows || []).length} 筆 (通過 ${validList.length}${errCount > 0 ? ` / 異常 ${errCount}` : ''})`;
 
+      const nowObj = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      const stampCode = `${String(nowObj.getFullYear()).slice(2)}${pad2(nowObj.getMonth() + 1)}${pad2(nowObj.getDate())}-${pad2(nowObj.getHours())}${pad2(nowObj.getMinutes())}${pad2(nowObj.getSeconds())}-${String(Math.floor(Math.random() * 900) + 100)}`;
       const entry = {
-        logId: `LOG-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${String(UPLOAD_LOGS.length + 1).padStart(3, '0')}`,
+        logId: `LOG-${stampCode}`,
         timestamp: getFormattedNow(),
         role: currentRole,
         action,
@@ -1612,6 +1624,7 @@
         localStorage.setItem(UPLOAD_LOG_STORAGE_KEY, JSON.stringify(UPLOAD_LOGS));
       } catch (e) {}
       renderUploadLogs();
+      pushLogToSupabase(entry);
     }
 
     function getModalRecordTarget() {
@@ -3186,6 +3199,7 @@
         switchTab('upload');
       }
       renderScopeBanner();
+      updateCloudSyncBadge();
       renderApprovalDashboard();
       renderHistoryLedger();
     }
@@ -3225,6 +3239,7 @@
         if (badge) badge.textContent = (k === selectedTemplate) ? t('tplSelectedBadge') : t('tplIdleBadge');
       });
       renderScopeBanner();
+      updateCloudSyncBadge();
       renderCurrentFileInfo();
       updateImportAccessState();
       if (previewRows.length > 0) {
@@ -4310,7 +4325,17 @@
       const factory = selectedTemplate === 'CUTTING_DIE' ? org.factory : (first.factory || 'VH1');
       const building = selectedTemplate === 'CUTTING_DIE' ? org.building : (first.dept || 'Line 01');
 
-      const newBatchId = `B2611-${String(BATCH_LEDGER.length + 1).padStart(2, '0')}`;
+      const nowDt = new Date();
+      const yymm = `${String(nowDt.getFullYear()).slice(2)}${String(nowDt.getMonth() + 1).padStart(2, '0')}`;
+      const prefix = `B${yymm}-`;
+      let maxSeq = 0;
+      BATCH_LEDGER.forEach(b => {
+        if (String(b.id || '').startsWith(prefix)) {
+          const num = parseInt(String(b.id).slice(prefix.length), 10);
+          if (!isNaN(num) && num > maxSeq) maxSeq = num;
+        }
+      });
+      const newBatchId = `${prefix}${String(maxSeq + 1).padStart(2, '0')}`;
       const submittedTime = getFormattedNow();
       const newBatch = {
         id: newBatchId,
@@ -4341,6 +4366,7 @@
       };
 
       BATCH_LEDGER.unshift(newBatch);
+      pushBatchToSupabase(newBatch);
       recordUploadLog({
         action: `正式送出審核 (${newBatchId})`,
         fileName: currentLoadedFileName || 'Field_Upload.xlsx',
@@ -4465,8 +4491,9 @@
         const syncedNow = getFormattedNow();
         targets.forEach((b, idx) => {
           b.status = 'SUCCESS';
-          b.txCode = `TX-${88500 + idx}`;
+          b.txCode = `TX-${Math.floor(88500 + Math.random() * 400) + idx}`;
           b.ttsSyncTime = syncedNow;
+          updateBatchInSupabase(b);
         });
         renderApprovalDashboard();
         renderHistoryLedger();
@@ -4488,6 +4515,7 @@
         b.status = 'SUCCESS';
         b.txCode = `TX-${Math.floor(89000 + Math.random() * 900)}`;
         b.ttsSyncTime = getFormattedNow();
+        updateBatchInSupabase(b);
         renderApprovalDashboard();
         renderHistoryLedger();
         const msg = currentLang === 'en'
@@ -5103,6 +5131,246 @@
       showToast(msg, 'success');
     }
 
+    // ==================== 7.8 Supabase 雲端即時同步引擎 ====================
+    const SUPABASE_URL = 'https://htqebiewlzaxnhwydyeb.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_whcUmApUQq-mmBmbr9CnkQ_AVseZjf5';
+    let sbClient = null;
+    let cloudSyncState = 'CONNECTING'; // CONNECTING | LIVE | PERMISSION_ERR | OFFLINE
+    let isCloudSyncingNow = false;
+
+    function updateCloudSyncBadge() {
+      const badge = document.getElementById('cloud-sync-badge');
+      const refreshBtn = document.getElementById('btn-cloud-refresh');
+      if (refreshBtn) {
+        refreshBtn.textContent = currentLang === 'en' ? '↻ Sync Now' : currentLang === 'vi' ? '↻ Đồng bộ ngay' : '↻ 立即同步';
+      }
+      if (!badge) return;
+      if (cloudSyncState === 'LIVE') {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold whitespace-nowrap';
+        badge.textContent = currentLang === 'en' ? '🟢 Cloud Live Sync' : currentLang === 'vi' ? '🟢 Đang đồng bộ đám mây' : '🟢 雲端即時同步中';
+      } else if (cloudSyncState === 'PERMISSION_ERR') {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold whitespace-nowrap';
+        badge.textContent = currentLang === 'en' ? '🔴 DB Grant Required' : currentLang === 'vi' ? '🔴 Cần cấp quyền SQL GRANT' : '🔴 待執行 Supabase GRANT 授權';
+      } else if (cloudSyncState === 'OFFLINE') {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold whitespace-nowrap';
+        badge.textContent = currentLang === 'en' ? '⚪ Local Offline Mode' : currentLang === 'vi' ? '⚪ Chế độ cục bộ (Offline)' : '⚪ 本機離線模式';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold whitespace-nowrap';
+        badge.textContent = currentLang === 'en' ? '🟡 Connecting Cloud...' : currentLang === 'vi' ? '🟡 Đang kết nối đám mây...' : '🟡 雲端連線中...';
+      }
+    }
+
+    function mapDbRowToBatch(row, prevCheckedMap) {
+      const prevChecked = prevCheckedMap && prevCheckedMap.has(row.id) ? prevCheckedMap.get(row.id) : (row.status === 'NOT_UPLOADED');
+      return {
+        id: row.id,
+        site: row.site || 'VH1',
+        dept: row.dept || '',
+        factory: row.factory || '',
+        building: row.building || '',
+        template: row.template || 'UPSKILL',
+        uploadTime: row.upload_time || '',
+        ttsSyncTime: row.tts_sync_time || '',
+        fileName: row.file_name || '',
+        status: row.status || 'NOT_UPLOADED',
+        txCode: row.tx_code || '',
+        checked: prevChecked,
+        rows: Array.isArray(row.rows) ? row.rows : []
+      };
+    }
+
+    function mapDbRowToLog(row) {
+      return {
+        logId: row.log_id,
+        timestamp: row.timestamp || '',
+        role: row.role || 'UPLOADER',
+        action: row.action || '',
+        template: row.template || 'UPSKILL',
+        orgSummary: row.org_summary || '',
+        fileName: row.file_name || '',
+        rowSummary: row.row_summary || '',
+        status: row.status || '',
+        records: Array.isArray(row.records) ? row.records : []
+      };
+    }
+
+    async function syncFromSupabase(showNotify = false) {
+      if (!sbClient || isCloudSyncingNow) return;
+      isCloudSyncingNow = true;
+      try {
+        const [batchRes, logRes] = await Promise.all([
+          sbClient.from('sm_batches').select('*').order('created_at', { ascending: false }).limit(200),
+          sbClient.from('sm_upload_logs').select('*').order('created_at', { ascending: false }).limit(200)
+        ]);
+
+        const firstErr = batchRes.error || logRes.error;
+        if (firstErr) {
+          if (firstErr.code === '42501' || String(firstErr.message || '').toLowerCase().includes('permission denied')) {
+            cloudSyncState = 'PERMISSION_ERR';
+          } else {
+            cloudSyncState = 'OFFLINE';
+          }
+          updateCloudSyncBadge();
+          if (showNotify) {
+            showToast(`雲端同步失敗：${firstErr.message || firstErr.code}`, 'error');
+          }
+          return;
+        }
+
+        cloudSyncState = 'LIVE';
+        updateCloudSyncBadge();
+
+        const prevCheckedMap = new Map(BATCH_LEDGER.map(b => [b.id, b.checked]));
+        const cloudBatches = (batchRes.data || []).map(r => mapDbRowToBatch(r, prevCheckedMap));
+        const cloudLogs = (logRes.data || []).map(mapDbRowToLog);
+
+        // 若雲端已有資料則以雲端為準；若雲端為空且第一次連線，保留現有資料以便即時檢視
+        if (cloudBatches.length > 0) {
+          BATCH_LEDGER = cloudBatches;
+        }
+        if (cloudLogs.length > 0) {
+          UPLOAD_LOGS = cloudLogs;
+          try {
+            localStorage.setItem(UPLOAD_LOG_STORAGE_KEY, JSON.stringify(UPLOAD_LOGS));
+          } catch (e) {}
+        }
+
+        renderUploadLogs();
+        renderApprovalDashboard();
+        renderHistoryLedger();
+
+        if (showNotify) {
+          const msg = currentLang === 'en'
+            ? `Synced with cloud (${cloudBatches.length} batches, ${cloudLogs.length} logs)`
+            : currentLang === 'vi'
+              ? `Đã đồng bộ đám mây (${cloudBatches.length} lô, ${cloudLogs.length} nhật ký Log)`
+              : `已完成雲端同步（共 ${cloudBatches.length} 筆批次、${cloudLogs.length} 筆 Log）`;
+          showToast(msg, 'success');
+        }
+      } catch (err) {
+        cloudSyncState = 'OFFLINE';
+        updateCloudSyncBadge();
+        if (showNotify) {
+          showToast('目前無法連線至雲端資料庫，維持本機模式', 'warning');
+        }
+      } finally {
+        isCloudSyncingNow = false;
+      }
+    }
+
+    async function pushBatchToSupabase(batch) {
+      if (!sbClient) return;
+      try {
+        const payload = {
+          id: batch.id,
+          site: batch.site,
+          dept: batch.dept,
+          factory: batch.factory,
+          building: batch.building,
+          template: batch.template,
+          upload_time: batch.uploadTime,
+          tts_sync_time: batch.ttsSyncTime || '',
+          file_name: batch.fileName || '',
+          status: batch.status,
+          tx_code: batch.txCode || '',
+          rows: batch.rows || []
+        };
+        let { error } = await sbClient.from('sm_batches').upsert(payload, { onConflict: 'id' });
+        if (error) {
+          if (error.code === '42501') {
+            cloudSyncState = 'PERMISSION_ERR';
+            updateCloudSyncBadge();
+          }
+          console.warn('Supabase pushBatch error:', error);
+        }
+      } catch (e) {
+        console.warn('Supabase pushBatch exception:', e);
+      }
+    }
+
+    async function updateBatchInSupabase(batch) {
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('sm_batches').upsert({
+          id: batch.id,
+          site: batch.site,
+          dept: batch.dept,
+          factory: batch.factory,
+          building: batch.building,
+          template: batch.template,
+          upload_time: batch.uploadTime,
+          tts_sync_time: batch.ttsSyncTime || '',
+          file_name: batch.fileName || '',
+          status: batch.status,
+          tx_code: batch.txCode || '',
+          rows: batch.rows || []
+        }, { onConflict: 'id' });
+        if (error) console.warn('Supabase updateBatch error:', error);
+      } catch (e) {
+        console.warn('Supabase updateBatch exception:', e);
+      }
+    }
+
+    async function pushLogToSupabase(entry) {
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('sm_upload_logs').upsert({
+          log_id: entry.logId,
+          timestamp: entry.timestamp,
+          role: entry.role,
+          action: entry.action,
+          template: entry.template,
+          org_summary: entry.orgSummary,
+          file_name: entry.fileName,
+          row_summary: entry.rowSummary,
+          status: entry.status,
+          records: entry.records || []
+        }, { onConflict: 'log_id' });
+        if (error) {
+          if (error.code === '42501') {
+            cloudSyncState = 'PERMISSION_ERR';
+            updateCloudSyncBadge();
+          }
+          console.warn('Supabase pushLog error:', error);
+        }
+      } catch (e) {
+        console.warn('Supabase pushLog exception:', e);
+      }
+    }
+
+    function initSupabaseSync() {
+      if (!window.supabase || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+        cloudSyncState = 'OFFLINE';
+        updateCloudSyncBadge();
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        syncFromSupabase(false);
+
+        // 1. 即時 WebSocket 推播訂閱（A 上傳時 B 免重整自動刷新）
+        sbClient
+          .channel('sm-portal-live-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'sm_batches' }, () => {
+            syncFromSupabase(false);
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'sm_upload_logs' }, () => {
+            syncFromSupabase(false);
+          })
+          .subscribe();
+
+        // 2. HTTPS 備援輪詢（每 15 秒於前景分頁自動同步，防止工廠防火牆阻擋 WebSocket）
+        setInterval(() => {
+          if (!document.hidden && cloudSyncState !== 'PERMISSION_ERR') {
+            syncFromSupabase(false);
+          }
+        }, 15000);
+      } catch (e) {
+        cloudSyncState = 'OFFLINE';
+        updateCloudSyncBadge();
+      }
+    }
+
     // ==================== 8. 初始化 ====================
     window.addEventListener('DOMContentLoaded', () => {
       // 防止拖拉檔案到頁面其他位置時被瀏覽器直接開啟或下載
@@ -5123,6 +5391,7 @@
       renderApprovalDashboard();
       renderHistoryLedger();
       setLanguage(currentLang);
+      initSupabaseSync();
     });
   </script>
 
