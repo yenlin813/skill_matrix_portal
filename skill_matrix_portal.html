@@ -74,7 +74,10 @@
             <option value="SITE_VH2" data-i18n="roleSiteVH2">SITE 總負責人 [VH2]</option>
             <option value="SITE_VH3" data-i18n="roleSiteVH3">SITE 總負責人 [VH3]</option>
             <option value="SITE_VH4" data-i18n="roleSiteVH4">SITE 總負責人 [VH4]</option>
-            <option value="UPLOADER" data-i18n="roleUploader">現場填報員 (Uploader)</option>
+            <option value="UPLOADER_VH1" data-i18n="roleUploaderVH1">現場填報員 [VH1]</option>
+            <option value="UPLOADER_VH2" data-i18n="roleUploaderVH2">現場填報員 [VH2]</option>
+            <option value="UPLOADER_VH3" data-i18n="roleUploaderVH3">現場填報員 [VH3]</option>
+            <option value="UPLOADER_VH4" data-i18n="roleUploaderVH4">現場填報員 [VH4]</option>
           </select>
         </label>
 
@@ -1583,9 +1586,10 @@
     function recordUploadLog({ action, fileName, rows, status }) {
       const org = getSelectedOrgObj();
       const first = (rows && rows[0]) || {};
+      const resolvedSite = resolveUploadSite(org, first, fileName);
       const orgSummary = selectedTemplate === 'CUTTING_DIE'
-        ? `${org.site || '-'} / ${org.category || '-'} / ${org.factory || '-'} / ${org.building || '-'}`
-        : `${first.factory || '-'} / ${first.dept || '-'}`;
+        ? `${resolvedSite || org.site || '-'} / ${org.category || '-'} / ${org.factory || '-'} / ${org.building || '-'}`
+        : `${resolvedSite} / ${first.factory || '-'} / ${first.dept || '-'}`;
 
       const validList = (rows || []).filter(r => r.valid);
       const errCount = (rows || []).length - validList.length;
@@ -1801,11 +1805,19 @@
     function renderUploadLogs() {
       const tbody = document.getElementById('upload-log-tbody');
       if (!tbody) return;
-      if (UPLOAD_LOGS.length === 0) {
+      const roleSite = getCurrentRoleSite();
+      const visibleLogs = roleSite
+        ? UPLOAD_LOGS.filter(log => {
+            const logRole = String(log.role || '').toUpperCase();
+            const logOrg = String(log.orgSummary || '').toUpperCase();
+            return logRole.endsWith(`_${roleSite}`) || logOrg.startsWith(roleSite);
+          })
+        : UPLOAD_LOGS;
+      if (visibleLogs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">${t('logEmptyHint')}</td></tr>`;
         return;
       }
-      tbody.innerHTML = UPLOAD_LOGS.map(log => {
+      tbody.innerHTML = visibleLogs.map(log => {
         const isSubmit = String(log.action).includes('送出') || String(log.action).includes('Submit');
         const actText = formatLogActionText(log.action);
         const sumText = formatLogRowSummaryText(log);
@@ -2538,14 +2550,18 @@
         roleLabel: '模擬角色',
         langLabel: '語言',
         scopeAdmin: '完整權限：可執行資料上傳解析、跨廠審核與拋轉 TTS、維護基礎主檔與語系翻譯',
-        scopeSite: '廠區審核權限：檢視並核准所屬廠區待審核批次、預覽雙表結構並拋轉至 TTS 系統',
-        scopeUploader: '現場填報權限：選擇評估表範本、拖拉上傳 Excel 進行防呆檢核並查詢匯入紀錄',
+        scopeSite: '廠區審核權限 [{SITE}]：查閱並核准 {SITE} 所有部門上傳之批次、預覽雙表結構並拋轉至 TTS 系統',
+        scopeUploader: '現場填報權限 [{SITE}]：上傳並檢核 {SITE} 各部門評估表，送出後統一由 {SITE} SITE 總負責人查閱審核',
         roleAdmin: '系統管理員 (Admin)',
         roleSiteVH1: 'SITE 總負責人 [VH1]',
         roleSiteVH2: 'SITE 總負責人 [VH2]',
         roleSiteVH3: 'SITE 總負責人 [VH3]',
         roleSiteVH4: 'SITE 總負責人 [VH4]',
         roleUploader: '現場填報員 (Uploader)',
+        roleUploaderVH1: '現場填報員 [VH1]',
+        roleUploaderVH2: '現場填報員 [VH2]',
+        roleUploaderVH3: '現場填報員 [VH3]',
+        roleUploaderVH4: '現場填報員 [VH4]',
         tabUpload: '1. 現場資料上傳與解析',
         tabApproval: '2. SITE 總負責人審核與拋轉',
         tabHistory: '3. 匯入紀錄查詢',
@@ -2717,14 +2733,18 @@
         roleLabel: 'Simulated Role',
         langLabel: 'Language',
         scopeAdmin: 'Full Access: Upload & validate field files, approve & sync all sites to TTS, maintain master data & translations',
-        scopeSite: 'Site Approval Access: Review & approve assigned site batches, preview dual tables & sync to TTS',
-        scopeUploader: 'Field Uploader Access: Select evaluation template, drag & drop Excel for validation & query import history',
+        scopeSite: 'Site Approval Access [{SITE}]: Review & approve all department batches uploaded under {SITE}, preview dual tables & sync to TTS',
+        scopeUploader: 'Field Uploader Access [{SITE}]: Upload & validate {SITE} department Excel files — all submissions route directly to {SITE} SITE Head for review',
         roleAdmin: 'System Admin (Admin)',
         roleSiteVH1: 'SITE Head [VH1]',
         roleSiteVH2: 'SITE Head [VH2]',
         roleSiteVH3: 'SITE Head [VH3]',
         roleSiteVH4: 'SITE Head [VH4]',
         roleUploader: 'Field Uploader (Uploader)',
+        roleUploaderVH1: 'Field Uploader [VH1]',
+        roleUploaderVH2: 'Field Uploader [VH2]',
+        roleUploaderVH3: 'Field Uploader [VH3]',
+        roleUploaderVH4: 'Field Uploader [VH4]',
         tabUpload: '1. Data Upload & Parsing',
         tabApproval: '2. SITE Head Approval & Sync',
         tabHistory: '3. Import History Ledger',
@@ -2896,14 +2916,18 @@
         roleLabel: 'Vai trò mô phỏng',
         langLabel: 'Ngôn ngữ',
         scopeAdmin: 'Toàn quyền quản trị: Tải lên & kiểm tra dữ liệu, phê duyệt đồng bộ TTS toàn nhà máy, quản lý dữ liệu gốc & dịch thuật',
-        scopeSite: 'Quyền phê duyệt nhà máy: Xem xét và duyệt lô của nhà máy phụ trách, xem bảng kép & đồng bộ lên TTS',
-        scopeUploader: 'Quyền nhập liệu hiện trường: Chọn mẫu biểu đánh giá, kéo thả Excel kiểm tra lỗi & tra cứu lịch sử nhập',
+        scopeSite: 'Quyền phê duyệt nhà máy [{SITE}]: Xem xét và duyệt toàn bộ lô từ các bộ phận của {SITE}, xem bảng kép & đồng bộ lên TTS',
+        scopeUploader: 'Quyền nhập liệu hiện trường [{SITE}]: Tải lên và kiểm tra Excel các bộ phận của {SITE} — toàn bộ tệp sẽ chuyển đến Trưởng SITE {SITE} duyệt',
         roleAdmin: 'Quản trị viên hệ thống (Admin)',
         roleSiteVH1: 'Trưởng SITE [VH1]',
         roleSiteVH2: 'Trưởng SITE [VH2]',
         roleSiteVH3: 'Trưởng SITE [VH3]',
         roleSiteVH4: 'Trưởng SITE [VH4]',
         roleUploader: 'Nhân viên nhập liệu (Uploader)',
+        roleUploaderVH1: 'Nhân viên nhập liệu [VH1]',
+        roleUploaderVH2: 'Nhân viên nhập liệu [VH2]',
+        roleUploaderVH3: 'Nhân viên nhập liệu [VH3]',
+        roleUploaderVH4: 'Nhân viên nhập liệu [VH4]',
         tabUpload: '1. Tải Lên & Phân Tích Dữ Liệu',
         tabApproval: '2. Trưởng SITE Duyệt & Đồng Bộ',
         tabHistory: '3. Tra Cứu Lịch Sử Nhập',
@@ -3151,6 +3175,53 @@
       if (tabId === 'i18n') renderI18nTable();
     }
 
+    function getCurrentRoleSite() {
+      if (currentRole.startsWith('SITE_')) return currentRole.replace('SITE_', '');
+      if (currentRole.startsWith('UPLOADER_')) return currentRole.replace('UPLOADER_', '');
+      return '';
+    }
+
+    function resolveUploadSite(org, firstRow, fileName) {
+      const roleSite = getCurrentRoleSite();
+      if (roleSite) return roleSite;
+      if (selectedTemplate === 'CUTTING_DIE' && org && org.site) return org.site;
+      const rawFactory = String((firstRow && firstRow.factory) || '').trim().toUpperCase();
+      if (/^VH[1-4]$/.test(rawFactory)) return rawFactory;
+      const fileMatch = /(VH[1-4])/i.exec(String(fileName || ''));
+      if (fileMatch) return fileMatch[1].toUpperCase();
+      return 'VH1';
+    }
+
+    function applyRoleOrgLock() {
+      const roleSite = getCurrentRoleSite();
+      const selSite = document.getElementById('sel-site');
+      const inputSite = document.getElementById('input-site');
+      const clearSiteBtn = document.getElementById('clear-btn-site');
+      if (!selSite || !inputSite) return;
+
+      if (currentRole.startsWith('UPLOADER_') && roleSite) {
+        const changed = selSite.value !== roleSite;
+        selSite.value = roleSite;
+        inputSite.value = roleSite;
+        inputSite.readOnly = true;
+        inputSite.classList.add('bg-slate-100', 'font-bold', 'text-blue-800', 'cursor-not-allowed');
+        if (clearSiteBtn) clearSiteBtn.classList.add('hidden');
+        if (changed) {
+          ['category', 'factory', 'building'].forEach(child => {
+            document.getElementById(`sel-${child}`).value = '';
+            document.getElementById(`input-${child}`).value = '';
+            const cbtn = document.getElementById(`clear-btn-${child}`);
+            if (cbtn) cbtn.classList.add('hidden');
+          });
+        }
+      } else {
+        inputSite.readOnly = false;
+        inputSite.classList.remove('bg-slate-100', 'font-bold', 'text-blue-800', 'cursor-not-allowed');
+        if (clearSiteBtn) clearSiteBtn.classList.toggle('hidden', !selSite.value);
+      }
+      updateImportAccessState();
+    }
+
     function renderScopeBanner() {
       const titleEl = document.getElementById('scope-role-title');
       const descEl = document.getElementById('scope-role-desc');
@@ -3161,15 +3232,20 @@
         SITE_VH2: 'roleSiteVH2',
         SITE_VH3: 'roleSiteVH3',
         SITE_VH4: 'roleSiteVH4',
-        UPLOADER: 'roleUploader'
+        UPLOADER: 'roleUploader',
+        UPLOADER_VH1: 'roleUploaderVH1',
+        UPLOADER_VH2: 'roleUploaderVH2',
+        UPLOADER_VH3: 'roleUploaderVH3',
+        UPLOADER_VH4: 'roleUploaderVH4'
       };
+      const roleSite = getCurrentRoleSite();
       titleEl.textContent = t(roleKeyMap[currentRole] || 'roleAdmin');
       if (currentRole === 'ADMIN') {
         descEl.textContent = t('scopeAdmin');
       } else if (currentRole.startsWith('SITE_')) {
-        descEl.textContent = t('scopeSite');
+        descEl.textContent = t('scopeSite').replace(/\{SITE\}/g, roleSite || 'SITE');
       } else {
-        descEl.textContent = t('scopeUploader');
+        descEl.textContent = t('scopeUploader').replace(/\{SITE\}/g, roleSite || 'SITE');
       }
     }
 
@@ -3179,27 +3255,43 @@
       const btnApproval = document.getElementById('tab-btn-approval');
       const btnMaster = document.getElementById('tab-btn-master');
       const btnI18n = document.getElementById('tab-btn-i18n');
+      const historySiteSel = document.getElementById('history-site-filter');
+      const roleSite = getCurrentRoleSite();
 
       if (currentRole === 'ADMIN') {
         btnUpload.classList.remove('hidden');
         btnApproval.classList.remove('hidden');
         btnMaster.classList.remove('hidden');
         if (btnI18n) btnI18n.classList.remove('hidden');
+        if (historySiteSel) {
+          historySiteSel.disabled = false;
+          historySiteSel.value = 'ALL';
+        }
       } else if (currentRole.startsWith('SITE_')) {
         btnUpload.classList.add('hidden');
         btnApproval.classList.remove('hidden');
         btnMaster.classList.add('hidden');
         if (btnI18n) btnI18n.classList.add('hidden');
+        if (historySiteSel && roleSite) {
+          historySiteSel.value = roleSite;
+          historySiteSel.disabled = true;
+        }
         switchTab('approval');
       } else {
         btnUpload.classList.remove('hidden');
         btnApproval.classList.add('hidden');
         btnMaster.classList.add('hidden');
         if (btnI18n) btnI18n.classList.add('hidden');
+        if (historySiteSel && roleSite) {
+          historySiteSel.value = roleSite;
+          historySiteSel.disabled = true;
+        }
         switchTab('upload');
       }
+      applyRoleOrgLock();
       renderScopeBanner();
       updateCloudSyncBadge();
+      renderUploadLogs();
       renderApprovalDashboard();
       renderHistoryLedger();
     }
@@ -3310,6 +3402,8 @@
 
       let filtered = ORG_HIERARCHY_MASTER;
       if (level === 'site') {
+        const roleSite = getCurrentRoleSite();
+        if (roleSite) return [roleSite];
         const sites = [...new Set(filtered.map(r => r.site))];
         return naturalSort(sites.length ? sites : ['VH1', 'VH2', 'VH3', 'VH4']);
       }
@@ -3357,6 +3451,7 @@
     }
 
     function openCombo(level, showAll = false) {
+      if (level === 'site' && currentRole.startsWith('UPLOADER_')) return;
       COMBO_ORDER.forEach(l => {
         if (l !== level) document.getElementById(`list-${l}`).classList.add('hidden');
       });
@@ -3367,6 +3462,7 @@
     }
 
     function toggleCombo(level) {
+      if (level === 'site' && currentRole.startsWith('UPLOADER_')) return;
       const ul = document.getElementById(`list-${level}`);
       if (ul.classList.contains('hidden')) {
         openCombo(level, true);
@@ -3410,7 +3506,15 @@
     }
 
     function resetOrgSelections() {
+      const roleSite = getCurrentRoleSite();
       COMBO_ORDER.forEach(lv => {
+        if (lv === 'site' && currentRole.startsWith('UPLOADER_') && roleSite) {
+          document.getElementById('sel-site').value = roleSite;
+          document.getElementById('input-site').value = roleSite;
+          document.getElementById('clear-btn-site').classList.add('hidden');
+          document.getElementById('list-site').classList.add('hidden');
+          return;
+        }
         document.getElementById(`sel-${lv}`).value = '';
         document.getElementById(`input-${lv}`).value = '';
         document.getElementById(`clear-btn-${lv}`).classList.add('hidden');
@@ -4320,9 +4424,9 @@
       if (previewRows.length === 0 || previewRows.some(r => !r.valid)) return;
       const org = getSelectedOrgObj();
       const first = previewRows[0];
-      const site = selectedTemplate === 'CUTTING_DIE' ? org.site : (first.factory || 'VH1').toUpperCase();
+      const site = resolveUploadSite(org, first, currentLoadedFileName);
       const dept = selectedTemplate === 'CUTTING_DIE' ? org.category : (first.dept || 'Shoe');
-      const factory = selectedTemplate === 'CUTTING_DIE' ? org.factory : (first.factory || 'VH1');
+      const factory = selectedTemplate === 'CUTTING_DIE' ? org.factory : (first.factory || site);
       const building = selectedTemplate === 'CUTTING_DIE' ? org.building : (first.dept || 'Line 01');
 
       const nowDt = new Date();
@@ -4375,19 +4479,23 @@
       });
       clearPreviewData();
       const submitMsg = currentLang === 'en'
-        ? `Batch ${newBatch.id} submitted to SITE Head for approval and logged!`
+        ? `Batch ${newBatch.id} submitted to ${site} SITE Head for approval and logged!`
         : currentLang === 'vi'
-          ? `Lô ${newBatch.id} đã được gửi Trưởng SITE phê duyệt và lưu nhật ký Log!`
-          : `批次 ${newBatch.id} 已成功送出至 SITE 總負責人審核，並留存提供時間 Log！`;
+          ? `Lô ${newBatch.id} đã được gửi Trưởng SITE ${site} phê duyệt và lưu nhật ký Log!`
+          : `批次 ${newBatch.id} 已成功送出至 ${site} SITE 總負責人查閱審核，並留存提供時間 Log！`;
       showToast(submitMsg, 'success');
-      switchTab('approval');
+      if (currentRole.startsWith('UPLOADER_')) {
+        switchTab('history');
+      } else {
+        switchTab('approval');
+      }
     }
 
     // ==================== 5. Tab 2: SITE 總負責人審核與雙表預覽 ====================
     function getVisibleBatches() {
-      if (currentRole.startsWith('SITE_')) {
-        const targetSite = currentRole.replace('SITE_', '');
-        return BATCH_LEDGER.filter(b => b.site === targetSite);
+      const roleSite = getCurrentRoleSite();
+      if (roleSite) {
+        return BATCH_LEDGER.filter(b => String(b.site || '').toUpperCase() === roleSite);
       }
       return BATCH_LEDGER;
     }
