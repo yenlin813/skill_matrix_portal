@@ -297,21 +297,39 @@
             <p id="current-file-info" class="text-xs text-slate-500 mt-1">尚未載入檔案</p>
           </div>
 
-          <!-- KPI 統計膠囊 -->
+          <!-- KPI 統計膠囊（可點擊直接篩選預覽列表） -->
           <div class="flex flex-wrap items-center gap-2">
-            <div class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs">
-              <span class="text-slate-600" data-i18n="kpiUniqueEmp">不重複人數:</span>
-              <strong id="kpi-unique-emp" class="text-blue-700 text-sm ml-1">0</strong>
-            </div>
-            <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
-              <span class="text-slate-600" data-i18n="kpiValidSkills">有效技能筆數:</span>
-              <strong id="kpi-valid-rows" class="text-emerald-700 text-sm ml-1">0</strong>
-            </div>
-            <div class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs">
-              <span class="text-slate-600" data-i18n="kpiErrorRows">異常攔截筆數:</span>
-              <strong id="kpi-error-rows" class="text-rose-700 text-sm ml-1">0</strong>
-            </div>
+            <button id="kpi-btn-all" type="button" onclick="setPreviewFilter('ALL')" title="顯示全部解析資料"
+              class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs transition inline-flex items-center gap-1 hover:bg-blue-100/80 cursor-pointer">
+              <span class="kpi-label text-slate-600" data-i18n="kpiUniqueEmp">不重複人數:</span>
+              <strong id="kpi-unique-emp" class="kpi-val text-blue-700 text-sm">0</strong>
+            </button>
+            <button id="kpi-btn-valid" type="button" onclick="togglePreviewFilter('VALID')" title="點擊篩選僅顯示有效技能資料"
+              class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs transition inline-flex items-center gap-1 hover:bg-emerald-100/80 cursor-pointer">
+              <span class="kpi-label text-slate-600" data-i18n="kpiValidSkills">有效技能筆數:</span>
+              <strong id="kpi-valid-rows" class="kpi-val text-emerald-700 text-sm">0</strong>
+            </button>
+            <button id="kpi-btn-error" type="button" onclick="togglePreviewFilter('ERROR')" title="點擊篩選僅顯示異常攔截資料"
+              class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs transition inline-flex items-center gap-1.5 hover:bg-rose-100/80 cursor-pointer">
+              <svg class="w-3.5 h-3.5 kpi-icon text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+              </svg>
+              <span class="kpi-label text-slate-600" data-i18n="kpiErrorRows">異常攔截筆數:</span>
+              <strong id="kpi-error-rows" class="kpi-val text-rose-700 text-sm">0</strong>
+              <span id="kpi-error-filter-cue" class="hidden ml-0.5 px-1.5 py-0.5 rounded bg-rose-200/80 text-rose-800 text-[10px] font-semibold" data-i18n="kpiErrorFilterHint">點擊篩選異常</span>
+            </button>
           </div>
+        </div>
+
+        <!-- 預覽表格篩選狀態提示條（點擊異常/有效 KPI 膠囊時顯示） -->
+        <div id="preview-filter-bar" class="hidden mb-3 px-3.5 py-2 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 font-semibold">
+            <span id="preview-filter-bar-text"></span>
+          </div>
+          <button type="button" onclick="setPreviewFilter('ALL')" data-i18n="kpiShowAllBtn"
+            class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold transition cursor-pointer">
+            ✕ 顯示全部資料
+          </button>
         </div>
 
         <!-- 預覽表格上方同步水平捲軸（無需滑到最底即可隨時左右拉動） -->
@@ -1410,6 +1428,7 @@
     let currentRole = 'ADMIN';
     let selectedTemplate = 'UPSKILL';
     let previewRows = [];
+    let previewFilterMode = 'ALL'; // 'ALL' | 'ERROR' | 'VALID'
     let currentModalBatchId = null;
     let currentLoadedFileName = '';
     let currentLoadedFileMeta = null;
@@ -2598,6 +2617,12 @@
         kpiUniqueEmp: '不重複人數:',
         kpiValidSkills: '有效技能筆數:',
         kpiErrorRows: '異常攔截筆數:',
+        kpiErrorFilterHint: '點擊篩選異常',
+        kpiShowAllBtn: '✕ 顯示全部資料',
+        previewFilterErrorLabel: '目前僅顯示異常攔截資料',
+        previewFilterValidLabel: '目前僅顯示有效技能資料',
+        toastNoErrorRows: '目前沒有任何異常攔截資料',
+        toastNoValidRows: '目前沒有任何有效技能資料',
         thCheckStatus: '檢核狀態',
         thCheckNote: '檢核說明',
         previewEmptyHint: '請上傳 Excel 檔案進行解析與檢視',
@@ -2781,6 +2806,12 @@
         kpiUniqueEmp: 'Unique Workers:',
         kpiValidSkills: 'Valid Skill Records:',
         kpiErrorRows: 'Validation Errors:',
+        kpiErrorFilterHint: 'Click to filter',
+        kpiShowAllBtn: '✕ Show All Rows',
+        previewFilterErrorLabel: 'Showing Validation Errors Only',
+        previewFilterValidLabel: 'Showing Valid Records Only',
+        toastNoErrorRows: 'No validation error rows found',
+        toastNoValidRows: 'No valid skill records found',
         thCheckStatus: 'Status',
         thCheckNote: 'Validation Note',
         previewEmptyHint: 'Please upload an Excel file to parse and preview',
@@ -2964,6 +2995,12 @@
         kpiUniqueEmp: 'Số người không trùng:',
         kpiValidSkills: 'Số kỹ năng hợp lệ:',
         kpiErrorRows: 'Dòng lỗi bị chặn:',
+        kpiErrorFilterHint: 'Nhấn để lọc lỗi',
+        kpiShowAllBtn: '✕ Hiện tất cả',
+        previewFilterErrorLabel: 'Chỉ hiển thị dòng lỗi bị chặn',
+        previewFilterValidLabel: 'Chỉ hiển thị dữ liệu hợp lệ',
+        toastNoErrorRows: 'Hiện không có dòng dữ liệu lỗi nào',
+        toastNoValidRows: 'Hiện không có dòng dữ liệu hợp lệ nào',
         thCheckStatus: 'Trạng thái',
         thCheckNote: 'Chi tiết kiểm tra',
         previewEmptyHint: 'Vui lòng tải lên tệp Excel để phân tích và xem trước',
@@ -3781,6 +3818,123 @@
       renderPreviewTable();
     }
 
+    function setPreviewFilter(mode) {
+      if (previewRows.length === 0) {
+        previewFilterMode = 'ALL';
+        renderPreviewTable();
+        return;
+      }
+      if (mode === 'ERROR') {
+        const errCount = previewRows.filter(r => !r.valid).length;
+        if (errCount === 0) {
+          showToast(t('toastNoErrorRows'), 'info');
+          return;
+        }
+      } else if (mode === 'VALID') {
+        const validCount = previewRows.filter(r => r.valid).length;
+        if (validCount === 0) {
+          showToast(t('toastNoValidRows'), 'info');
+          return;
+        }
+      }
+      previewFilterMode = mode || 'ALL';
+      renderPreviewTable();
+      const scrollBox = document.getElementById('preview-table-scroll');
+      if (scrollBox) scrollBox.scrollTop = 0;
+    }
+
+    function togglePreviewFilter(mode) {
+      if (previewFilterMode === mode) {
+        setPreviewFilter('ALL');
+      } else {
+        setPreviewFilter(mode);
+      }
+    }
+
+    function updatePreviewFilterUI(totalCount, validCount, errCount, shownCount) {
+      const btnAll = document.getElementById('kpi-btn-all');
+      const btnValid = document.getElementById('kpi-btn-valid');
+      const btnError = document.getElementById('kpi-btn-error');
+      const errCue = document.getElementById('kpi-error-filter-cue');
+      const filterBar = document.getElementById('preview-filter-bar');
+      const filterBarText = document.getElementById('preview-filter-bar-text');
+
+      if (btnAll) {
+        const isAllActive = previewFilterMode === 'ALL' && totalCount > 0;
+        btnAll.className = isAllActive
+          ? 'px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-300 text-xs transition inline-flex items-center gap-1 hover:bg-blue-100/80 cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg bg-blue-50/70 border border-blue-200 text-xs transition inline-flex items-center gap-1 hover:bg-blue-100 cursor-pointer';
+        btnAll.title = currentLang === 'en' ? 'Show all parsed rows' : currentLang === 'vi' ? 'Hiển thị tất cả các dòng' : '點擊顯示全部解析資料';
+      }
+
+      if (btnValid) {
+        const isValidActive = previewFilterMode === 'VALID';
+        btnValid.className = isValidActive
+          ? 'px-3 py-1.5 rounded-lg bg-emerald-600 border border-emerald-700 ring-2 ring-emerald-300 shadow-sm text-xs transition inline-flex items-center gap-1 cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs transition inline-flex items-center gap-1 hover:bg-emerald-100/80 cursor-pointer';
+        btnValid.title = currentLang === 'en'
+          ? (isValidActive ? 'Click again to show all rows' : 'Click to show valid records only')
+          : currentLang === 'vi'
+            ? (isValidActive ? 'Nhấn lần nữa để hiện tất cả' : 'Nhấn để lọc các dòng hợp lệ')
+            : (isValidActive ? '再次點擊恢復顯示全部資料' : '點擊篩選僅顯示有效技能資料');
+        const lbl = btnValid.querySelector('.kpi-label');
+        const val = btnValid.querySelector('.kpi-val');
+        if (lbl) lbl.className = isValidActive ? 'kpi-label text-emerald-50 font-semibold' : 'kpi-label text-slate-600';
+        if (val) val.className = isValidActive ? 'kpi-val text-white text-sm' : 'kpi-val text-emerald-700 text-sm';
+      }
+
+      if (btnError) {
+        const isErrActive = previewFilterMode === 'ERROR';
+        const hasErr = errCount > 0;
+        btnError.className = isErrActive
+          ? 'px-3 py-1.5 rounded-lg bg-rose-600 border border-rose-700 ring-2 ring-rose-300 shadow-sm text-xs transition inline-flex items-center gap-1.5 cursor-pointer'
+          : hasErr
+            ? 'px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-xs transition inline-flex items-center gap-1.5 hover:bg-rose-100 shadow-xs cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs transition inline-flex items-center gap-1.5 hover:bg-rose-100/80 cursor-pointer';
+        btnError.title = currentLang === 'en'
+          ? (isErrActive ? 'Click again to show all rows' : 'Click to show validation errors only')
+          : currentLang === 'vi'
+            ? (isErrActive ? 'Nhấn lần nữa để hiện tất cả' : 'Nhấn để lọc các dòng lỗi bị chặn')
+            : (isErrActive ? '再次點擊恢復顯示全部資料' : '點擊篩選僅顯示異常攔截資料');
+        const icon = btnError.querySelector('.kpi-icon');
+        const lbl = btnError.querySelector('.kpi-label');
+        const val = btnError.querySelector('.kpi-val');
+        if (icon) icon.className = isErrActive ? 'w-3.5 h-3.5 kpi-icon text-white shrink-0' : 'w-3.5 h-3.5 kpi-icon text-rose-500 shrink-0';
+        if (lbl) lbl.className = isErrActive ? 'kpi-label text-rose-50 font-semibold' : 'kpi-label text-slate-600';
+        if (val) val.className = isErrActive ? 'kpi-val text-white text-sm' : 'kpi-val text-rose-700 text-sm';
+        if (errCue) {
+          if (hasErr && !isErrActive) {
+            errCue.classList.remove('hidden');
+          } else {
+            errCue.classList.add('hidden');
+          }
+        }
+      }
+
+      if (filterBar && filterBarText) {
+        if (previewFilterMode === 'ALL' || totalCount === 0) {
+          filterBar.classList.add('hidden');
+        } else {
+          filterBar.classList.remove('hidden');
+          if (previewFilterMode === 'ERROR') {
+            filterBar.className = 'mb-3 px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs flex flex-wrap items-center justify-between gap-2';
+            filterBarText.textContent = currentLang === 'en'
+              ? `🔍 ${t('previewFilterErrorLabel')} (${shownCount} / ${totalCount} rows)`
+              : currentLang === 'vi'
+                ? `🔍 ${t('previewFilterErrorLabel')} (${shownCount} / ${totalCount} dòng)`
+                : `🔍 ${t('previewFilterErrorLabel')}（顯示 ${shownCount} 筆 / 總計 ${totalCount} 筆）`;
+          } else {
+            filterBar.className = 'mb-3 px-3.5 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs flex flex-wrap items-center justify-between gap-2';
+            filterBarText.textContent = currentLang === 'en'
+              ? `🔍 ${t('previewFilterValidLabel')} (${shownCount} / ${totalCount} rows)`
+              : currentLang === 'vi'
+                ? `🔍 ${t('previewFilterValidLabel')} (${shownCount} / ${totalCount} dòng)`
+                : `🔍 ${t('previewFilterValidLabel')}（顯示 ${shownCount} 筆 / 總計 ${totalCount} 筆）`;
+          }
+        }
+      }
+    }
+
     function renderPreviewTable() {
       const thead = document.getElementById('preview-thead');
       const tbody = document.getElementById('preview-tbody');
@@ -3799,6 +3953,7 @@
       `;
 
       if (previewRows.length === 0) {
+        previewFilterMode = 'ALL';
         tbody.innerHTML = `
           <tr>
             <td colspan="${cols.length + 2}" class="py-10 text-center text-slate-400">
@@ -3810,6 +3965,7 @@
         document.getElementById('kpi-valid-rows').textContent = '0';
         document.getElementById('kpi-error-rows').textContent = '0';
         document.getElementById('btn-submit-batch').disabled = true;
+        updatePreviewFilterUI(0, 0, 0, 0);
         syncPreviewTopScrollbarWidth();
         return;
       }
@@ -3823,9 +3979,27 @@
       document.getElementById('kpi-error-rows').textContent = errRows.length;
       document.getElementById('btn-submit-batch').disabled = !(validRows.length > 0 && errRows.length === 0);
 
-      tbody.innerHTML = previewRows.map(r => `
+      // 若篩選模式下對應資料已清零（例如修正後異常為 0），自動切回顯示全部
+      if (previewFilterMode === 'ERROR' && errRows.length === 0) {
+        previewFilterMode = 'ALL';
+      } else if (previewFilterMode === 'VALID' && validRows.length === 0) {
+        previewFilterMode = 'ALL';
+      }
+
+      const displayEntries = previewRows
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => {
+          if (previewFilterMode === 'ERROR') return !row.valid;
+          if (previewFilterMode === 'VALID') return row.valid;
+          return true;
+        });
+
+      updatePreviewFilterUI(previewRows.length, validRows.length, errRows.length, displayEntries.length);
+
+      tbody.innerHTML = displayEntries.map(({ row: r, idx }) => `
         <tr class="${r.valid ? 'hover:bg-slate-50' : 'bg-rose-50/70'}">
           <td class="px-3 py-2 text-center whitespace-nowrap">
+            <span class="text-[10px] text-slate-400 font-mono mr-1">#${idx + 1}</span>
             ${r.valid
               ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${t('statusPass')}</span>`
               : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">${t('statusFail')}</span>`}
@@ -4153,6 +4327,7 @@
 
           const sheetName = chosenSheet || wb.SheetNames[0];
           previewRows = parsed;
+          previewFilterMode = 'ALL';
           currentLoadedFileName = `${file.name} (${sheetName})`;
           currentLoadedFileMeta = { name: file.name, sheet: sheetName, count: parsed.length };
           renderCurrentFileInfo();
@@ -4371,6 +4546,7 @@
       }
 
       previewRows = base;
+      previewFilterMode = 'ALL';
       currentLoadedFileName = selectedTemplate === 'CUTTING_DIE'
         ? (withErrors ? 'W_AIR_MAX_FEMM_L-074_異常測試.xlsx' : 'W_AIR_MAX_FEMM_L-074_新刀模評估表.xlsx')
         : (withErrors ? `模擬異常範例_${selectedTemplate}.xlsx` : `模擬正常範例_${selectedTemplate}.xlsx`);
@@ -4413,6 +4589,7 @@
 
     function clearPreviewData() {
       previewRows = [];
+      previewFilterMode = 'ALL';
       currentLoadedFileName = '';
       currentLoadedFileMeta = null;
       renderCurrentFileInfo();
