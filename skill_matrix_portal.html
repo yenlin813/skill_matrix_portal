@@ -396,9 +396,6 @@
             <button onclick="exportUploadLogsExcel()" data-i18n="btnExportLog" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
               ⬇ 匯出 Log 留存 (.xlsx)
             </button>
-            <button onclick="clearUploadLogs()" data-i18n="btnClearLog" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition">
-              清除本機 Log
-            </button>
           </div>
         </div>
 
@@ -1885,13 +1882,6 @@
       showToast(t('toastExportLogSuccess'), 'success');
     }
 
-    function clearUploadLogs() {
-      UPLOAD_LOGS = [];
-      try { localStorage.removeItem(UPLOAD_LOG_STORAGE_KEY); } catch (e) {}
-      renderUploadLogs();
-      showToast(t('toastClearLog'), 'info');
-    }
-
     const ORG_STORAGE_KEY = 'SKILL_MATRIX_ORG_HIERARCHY_1795755345433';
     const DEFAULT_ORG_HIERARCHY = [
       {
@@ -2634,7 +2624,6 @@
         step4LogTitle: '現場資料提供時間 Log 留存紀錄 (Field Data Submission Audit Log)',
         step4LogDesc: '自動留存每次現場上傳檔案、解析檢核與送出審核的精確時間戳記（永久保存於瀏覽器並支援匯出）',
         btnExportLog: '⬇ 匯出 Log 留存 (.xlsx)',
-        btnClearLog: '清除本機 Log',
         thLogId: 'Log 編號',
         thLogTime: '資料提供時間 (Timestamp)',
         thLogRole: '操作角色',
@@ -2723,7 +2712,6 @@
         errBlank: '空白',
         errScoreRange: '評分異常 (僅限 0.00、0.25、0.50、0.75、1.00)',
         errDuplicateRow: '同人同技能同日重複資料',
-        toastClearLog: '已清除本機上傳 Log 留存紀錄',
         toastNoLogExport: '目前無 Log 紀錄可匯出',
         toastExportLogSuccess: '已匯出現場資料提供時間 Log 留存表 (.xlsx)',
         toastInvalidExcelExt: '請上傳有效的 Excel (.xlsx / .xls / .csv) 檔案',
@@ -2823,7 +2811,6 @@
         step4LogTitle: 'Field Data Submission Audit Log',
         step4LogDesc: 'Automatically records exact timestamps for file uploads, validation, and approval submissions (persisted in browser & exportable)',
         btnExportLog: '⬇ Export Audit Log (.xlsx)',
-        btnClearLog: 'Clear Local Log',
         thLogId: 'Log ID',
         thLogTime: 'Submission Time (Timestamp)',
         thLogRole: 'Role',
@@ -2912,7 +2899,6 @@
         errBlank: 'Blank',
         errScoreRange: 'Invalid score (allowed: 0.00, 0.25, 0.50, 0.75, 1.00 only)',
         errDuplicateRow: 'Duplicate record (same worker, skill & date)',
-        toastClearLog: 'Local upload audit logs cleared',
         toastNoLogExport: 'No log records available to export',
         toastExportLogSuccess: 'Exported Field Data Submission Audit Log (.xlsx)',
         toastInvalidExcelExt: 'Please upload a valid Excel (.xlsx / .xls / .csv) file',
@@ -3012,7 +2998,6 @@
         step4LogTitle: 'Nhật Ký Thời Gian Cung Cấp Dữ Liệu Hiện Trường (Audit Log)',
         step4LogDesc: 'Tự động lưu dấu thời gian chính xác mỗi lần tải tệp, phân tích và gửi duyệt (lưu vĩnh viễn trên trình duyệt & hỗ trợ xuất file)',
         btnExportLog: '⬇ Xuất Nhật Ký Log (.xlsx)',
-        btnClearLog: 'Xóa Log trên máy',
         thLogId: 'Mã Log',
         thLogTime: 'Thời gian cung cấp (Timestamp)',
         thLogRole: 'Vai trò',
@@ -3101,7 +3086,6 @@
         errBlank: 'Trống',
         errScoreRange: 'Điểm số không hợp lệ (chỉ chấp nhận 0.00, 0.25, 0.50, 0.75, 1.00)',
         errDuplicateRow: 'Trùng dữ liệu (cùng người, kỹ năng và ngày)',
-        toastClearLog: 'Đã xóa nhật ký Log trên máy',
         toastNoLogExport: 'Không có dữ liệu Log để xuất',
         toastExportLogSuccess: 'Đã xuất tệp Nhật ký cung cấp dữ liệu (.xlsx)',
         toastInvalidExcelExt: 'Vui lòng tải lên tệp Excel (.xlsx / .xls / .csv) hợp lệ',
