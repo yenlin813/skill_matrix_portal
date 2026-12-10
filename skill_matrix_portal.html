@@ -1687,12 +1687,12 @@
       const prefix = currentLang === 'en' ? 'Import History Batch Detail — ' : currentLang === 'vi' ? 'Chi Tiết Lịch Sử Nhập Lô — ' : '歷史匯入紀錄明細 — ';
       document.getElementById('log-modal-title').textContent = `${prefix}${target.logId}`;
       const tsDisplay = formatDisplayTimestamp(target.timestamp);
-      const syncTimeText = target.ttsSyncTime ? formatDisplayTimestamp(target.ttsSyncTime) : (currentLang === 'en' ? 'Not Synced Yet' : currentLang === 'vi' ? 'Chưa đồng bộ' : '尚未拋轉');
+      const syncTimeText = target.ttsSyncTime ? formatDisplayTimestamp(target.ttsSyncTime) : (currentLang === 'en' ? 'Not Uploaded Yet' : currentLang === 'vi' ? 'Chưa tải lên' : '尚未拋轉');
       if (currentLang === 'en') {
-        document.getElementById('log-modal-subtitle').textContent = `Import Time: ${tsDisplay} ｜ TTS Sync Time: ${syncTimeText} ｜ Site: ${target.role} ｜ TTS Status: ${target.action}`;
+        document.getElementById('log-modal-subtitle').textContent = `Import Time: ${tsDisplay} ｜ TTS Upload Time: ${syncTimeText} ｜ Site: ${target.role} ｜ TTS Status: ${target.action}`;
         document.getElementById('log-modal-meta').textContent = `Template: [${target.template}] ｜ Organization: ${target.orgSummary} ｜ Stats: ${target.rowSummary}`;
       } else if (currentLang === 'vi') {
-        document.getElementById('log-modal-subtitle').textContent = `Thời gian nhập: ${tsDisplay} ｜ Thời gian đồng bộ TTS: ${syncTimeText} ｜ Nhà máy: ${target.role} ｜ Trạng thái TTS: ${target.action}`;
+        document.getElementById('log-modal-subtitle').textContent = `Thời gian nhập: ${tsDisplay} ｜ Thời gian tải lên TTS: ${syncTimeText} ｜ Nhà máy: ${target.role} ｜ Trạng thái TTS: ${target.action}`;
         document.getElementById('log-modal-meta').textContent = `Mẫu biểu: [${target.template}] ｜ Tổ chức: ${target.orgSummary} ｜ Thống kê: ${target.rowSummary}`;
       } else {
         document.getElementById('log-modal-subtitle').textContent = `匯入時間：${tsDisplay} ｜ TTS 拋轉成功時間：${syncTimeText} ｜ 歸屬廠別：${target.role} ｜ TTS 狀態：${target.action}`;
@@ -2837,19 +2837,19 @@
         thTemplate: 'Template',
         thUniqueEmps: 'Unique Workers',
         thTotalSkills: 'Total Skills',
-        thTtsStatus: 'TTS Sync Status',
+        thTtsStatus: 'TTS Upload Status',
         thActions: 'Actions',
-        badgeNotUploaded: '⚪ Pending Sync',
-        badgeSyncing: '🟡 Syncing API...',
-        badgeSuccess: '🟢 Synced',
-        badgeFailed: '🔴 Sync Failed',
+        badgeNotUploaded: '⚪ Pending Upload',
+        badgeSyncing: '🟡 Uploading...',
+        badgeSuccess: '🟢 Uploaded',
+        badgeFailed: '🔴 Upload Failed',
         btnDualPreview: 'Dual-Table Preview',
         btnRetry: 'Retry',
         historyTitle: 'Import History Ledger (Click row to view employee skill details in popup)',
         historyDesc: 'Retains upload timestamps, organization hierarchy, tr_no session numbers, and TTS transaction codes',
         optAllSites: 'All Sites',
         thImportTime: 'Import Time',
-        thTtsSyncTime: 'TTS Sync Success Time',
+        thTtsSyncTime: 'TTS Upload Success Time',
         thEmpSkillCount: 'Workers / Skills',
         thTtsTxStatus: 'TTS Status & Tx Code',
         masterOrgTitle: '4-Level Organization Hierarchy Master (Site / Factory / Shoe-Offline-Bottom / Building)',
@@ -2905,7 +2905,7 @@
         toastHeaderNotFound: 'Cannot recognize header row (must contain emp_id / tr_code)',
         toastExcelParseError: 'Failed to parse Excel file. Please check file format.',
         toastClearPreview: 'Preview data cleared',
-        toastSelectPendingBatch: 'Please check at least one "Pending Sync" batch first',
+        toastSelectPendingBatch: 'Please check at least one "Pending Upload" batch first',
         toastOrgExcelNotFound: 'No valid Site / Factory / Shoe-Offline-Bottom / Building data detected in Excel',
         toastOrgExcelError: 'Failed to parse Organization Excel. Ensure file is not password-protected.',
         toastOrgCleared: 'Cleared 4-level Organization Hierarchy Master',
@@ -3024,19 +3024,19 @@
         thTemplate: 'Mẫu đánh giá',
         thUniqueEmps: 'Số người (không trùng)',
         thTotalSkills: 'Tổng số kỹ năng',
-        thTtsStatus: 'Trạng thái đồng bộ TTS',
+        thTtsStatus: 'Trạng thái tải lên TTS',
         thActions: 'Thao tác',
-        badgeNotUploaded: '⚪ Chưa đồng bộ',
-        badgeSyncing: '🟡 Đang gửi API...',
-        badgeSuccess: '🟢 Thành công',
-        badgeFailed: '🔴 Thất bại',
+        badgeNotUploaded: '⚪ Chờ tải lên',
+        badgeSyncing: '🟡 Đang tải lên...',
+        badgeSuccess: '🟢 Đã tải lên',
+        badgeFailed: '🔴 Tải lên thất bại',
         btnDualPreview: 'Xem bảng kép',
         btnRetry: 'Thử lại',
         historyTitle: 'Sổ Cái Lịch Sử Nhập Dữ Liệu (Nhấn vào dòng để mở cửa sổ xem chi tiết kỹ năng)',
         historyDesc: 'Lưu trữ đầy đủ thời gian tải lên, đơn vị trực thuộc, mã phiên tr_no và mã giao dịch TTS',
         optAllSites: 'Tất cả nhà máy (All Sites)',
         thImportTime: 'Thời gian nhập',
-        thTtsSyncTime: 'Thời gian đồng bộ TTS thành công',
+        thTtsSyncTime: 'Thời gian tải lên TTS thành công',
         thEmpSkillCount: 'Số người / Kỹ năng',
         thTtsTxStatus: 'Trạng thái TTS & Mã GD',
         masterOrgTitle: 'Dữ Liệu Gốc Phân Cấp Tổ Chức 4 Cấp (Site / Factory / Shoe-Offline-Bottom / Building)',
@@ -3092,7 +3092,7 @@
         toastHeaderNotFound: 'Không nhận diện được dòng tiêu đề (cần có emp_id / tr_code / Số thẻ)',
         toastExcelParseError: 'Phân tích Excel thất bại, vui lòng kiểm tra định dạng tệp',
         toastClearPreview: 'Đã xóa dữ liệu xem trước',
-        toastSelectPendingBatch: 'Vui lòng chọn ít nhất một lô ở trạng thái "Chưa đồng bộ"',
+        toastSelectPendingBatch: 'Vui lòng chọn ít nhất một lô ở trạng thái "Chờ tải lên"',
         toastOrgExcelNotFound: 'Không tìm thấy dữ liệu Site / Factory / Shoe-Offline-Bottom / Building hợp lệ trong Excel',
         toastOrgExcelError: 'Lỗi đọc Excel tổ chức, vui lòng kiểm tra tệp không bị đặt mật khẩu',
         toastOrgCleared: 'Đã xóa dữ liệu gốc phân cấp tổ chức 4 cấp',
@@ -4767,7 +4767,7 @@
         renderApprovalDashboard();
         renderHistoryLedger();
         const msg = currentLang === 'en'
-          ? `Successfully synced ${targets.length} batches to TTS system!`
+          ? `Successfully uploaded ${targets.length} batches to TTS system!`
           : currentLang === 'vi'
             ? `Đã đồng bộ thành công ${targets.length} lô lên hệ thống TTS!`
             : `已完成 ${targets.length} 個批次拋轉至 TTS 系統！`;
@@ -4788,7 +4788,7 @@
         renderApprovalDashboard();
         renderHistoryLedger();
         const msg = currentLang === 'en'
-          ? `Batch ${id} re-synced successfully!`
+          ? `Batch ${id} re-uploaded successfully!`
           : currentLang === 'vi'
             ? `Đồng bộ lại lô ${id} thành công!`
             : `批次 ${id} 補傳成功！`;
