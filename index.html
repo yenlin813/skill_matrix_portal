@@ -403,7 +403,7 @@
           <table class="min-w-full divide-y divide-slate-200 text-xs">
             <thead class="bg-slate-100 text-slate-700 font-semibold sticky top-0">
               <tr>
-                <th class="px-3 py-2 text-left whitespace-nowrap" data-i18n="thLogId">Log 編號</th>
+                <th class="px-3 py-2 text-center whitespace-nowrap w-14" data-i18n="thSeqNo">序號</th>
                 <th class="px-3 py-2 text-left whitespace-nowrap" data-i18n="thLogTime">資料提供時間 (Timestamp)</th>
                 <th class="px-3 py-2 text-left whitespace-nowrap" data-i18n="thLogRole">操作角色</th>
                 <th class="px-3 py-2 text-left whitespace-nowrap" data-i18n="thLogAction">動作類型</th>
@@ -520,12 +520,13 @@
                 <th class="px-3 py-2.5 text-center w-10">
                   <input type="checkbox" id="check-all-batches" checked="" onchange="toggleAllBatches(this.checked)">
                 </th>
-                <th class="px-3 py-2.5 text-left" data-i18n="thBatchId">批次編號</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap w-14" data-i18n="thSeqNo">序號</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thSiteDept">廠別 / 部門</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thTemplate">評估表範本</th>
                 <th class="px-3 py-2.5 text-right" data-i18n="thUniqueEmps">不重複人數</th>
                 <th class="px-3 py-2.5 text-right" data-i18n="thTotalSkills">技能總筆數</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thTtsStatus">TTS 拋轉狀態</th>
+                <th class="px-3 py-2.5 text-left whitespace-nowrap" data-i18n="thApprovedByRole">操作角色</th>
                 <th class="px-3 py-2.5 text-center" data-i18n="thActions">操作</th>
               </tr>
             </thead>
@@ -604,12 +605,13 @@
           <table class="min-w-full divide-y divide-slate-200 text-xs">
             <thead class="bg-slate-100 text-slate-700 font-semibold">
               <tr>
-                <th class="px-3 py-2.5 text-left" data-i18n="thBatchId">批次編號</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap w-14" data-i18n="thSeqNo">序號</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thImportTime">匯入時間</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thTtsSyncTime">TTS 拋轉成功時間</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thSiteDept">廠別 / 部門</th>
                 <th class="px-3 py-2.5 text-right" data-i18n="thEmpSkillCount">人數 / 技能數</th>
                 <th class="px-3 py-2.5 text-left" data-i18n="thTtsTxStatus">TTS 狀態與交易碼</th>
+                <th class="px-3 py-2.5 text-left whitespace-nowrap" data-i18n="thApprovedByRole">操作角色</th>
                 <th class="px-3 py-2.5 text-center" data-i18n="thLogDetail">明細</th>
               </tr>
             </thead>
@@ -626,10 +628,16 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900" data-i18n="masterOrgTitle">四級組織階層主檔 (Site / Factory / Shoe-Offline-Bottom / Building)</h2>
+            <h2 class="text-base font-bold text-slate-900 flex flex-wrap items-center gap-2">
+              <span data-i18n="masterOrgTitle">四級組織階層主檔 (Site / Factory / Shoe-Offline-Bottom / Building)</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold" data-i18n="masterApiBadge">🔌 保留外部系統串接接口</span>
+            </h2>
             <p class="text-xs text-slate-500 mt-0.5" data-i18n="masterOrgDesc">匯入組織對照 Excel 時，系統嚴格僅抓取 Site、Factory、Shoe/Offline/Bottom、Building 四個欄位並即時連動 Template C 下拉選單</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="syncOrgMasterFromSystem()" data-i18n="btnSyncExtOrg" class="px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+              🔌 串接外部系統同步
+            </button>
             <input type="file" id="org-excel-input" accept=".xlsx,.xls" class="hidden" onchange="importOrgMasterExcel(event)">
             <button onclick="document.getElementById('org-excel-input').click()" data-i18n="btnImportOrgExcel" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
               📂 匯入組織對照 Excel (.xlsx)
@@ -1210,10 +1218,16 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900" data-i18n="masterSkillTitle">標準技能代碼字典 (Skill Master)</h2>
+            <h2 class="text-base font-bold text-slate-900 flex flex-wrap items-center gap-2">
+              <span data-i18n="masterSkillTitle">標準技能代碼字典 (Skill Master)</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold" data-i18n="masterApiBadge">🔌 保留外部系統串接接口</span>
+            </h2>
             <p class="text-xs text-slate-500 mt-0.5" data-i18n="masterSkillDesc">上傳 Excel 時系統會自動比對 `Training Name Code` 是否存在於此字典中</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="syncSkillMasterFromSystem()" data-i18n="btnSyncExtSkill" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+              🔌 串接外部系統同步
+            </button>
             <input type="text" id="new-skill-code" data-i18n-placeholder="phNewSkillCode" placeholder="代碼 (如 TPS1_09)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-36">
             <input type="text" id="new-skill-name" data-i18n-placeholder="phNewSkillName" placeholder="技能名稱 (中/英/越)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-48">
             <button onclick="addNewSkillMaster()" data-i18n="btnAddSkill" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -1443,13 +1457,31 @@
       return fallbackProcess || '';
     }
 
+    function formatRoleDisplayName(roleCode) {
+      const code = String(roleCode ?? '').trim();
+      if (!code) return '';
+      const map = {
+        ADMIN: 'roleAdmin',
+        SITE_VH1: 'roleSiteVH1',
+        SITE_VH2: 'roleSiteVH2',
+        SITE_VH3: 'roleSiteVH3',
+        SITE_VH4: 'roleSiteVH4',
+        UPLOADER_VH1: 'roleUploaderVH1',
+        UPLOADER_VH2: 'roleUploaderVH2',
+        UPLOADER_VH3: 'roleUploaderVH3',
+        UPLOADER_VH4: 'roleUploaderVH4',
+        UPLOADER: 'roleUploader'
+      };
+      if (map[code]) return t(map[code]);
+      return code;
+    }
+
     function formatLogActionText(actionStr) {
       const s = String(actionStr ?? '');
-      const mSubmit = /正式送出審核\s*\(([^)]+)\)/.exec(s);
-      if (mSubmit) {
-        if (currentLang === 'en') return `Submitted for Approval (${mSubmit[1]})`;
-        if (currentLang === 'vi') return `Gửi phê duyệt chính thức (${mSubmit[1]})`;
-        return `正式送出審核 (${mSubmit[1]})`;
+      if (s.includes('正式送出審核') || s.includes('Submitted for Approval') || s.includes('Gửi phê duyệt')) {
+        if (currentLang === 'en') return 'Submitted for Approval';
+        if (currentLang === 'vi') return 'Gửi phê duyệt chính thức';
+        return '正式送出審核';
       }
       if (s.includes('現場檔案上傳解析')) {
         if (currentLang === 'en') return 'Field File Upload & Parse';
@@ -1457,9 +1489,9 @@
         return '現場檔案上傳解析';
       }
       if (s.includes('載入測試範例解析')) {
-        if (currentLang === 'en') return 'Sample Data Parse';
-        if (currentLang === 'vi') return 'Phân tích dữ liệu mẫu';
-        return '載入測試範例解析';
+        if (currentLang === 'en') return 'Field File Upload & Parse';
+        if (currentLang === 'vi') return 'Tải lên & Phân tích tệp hiện trường';
+        return '現場檔案上傳解析';
       }
       if (s.includes('一鍵修正異常欄位')) {
         if (currentLang === 'en') return 'Auto-Fix Invalid Fields';
@@ -1539,39 +1571,40 @@
       } catch (e) {}
       return [
         {
-          logId: 'LOG-261127-001',
-          timestamp: '2026/11/27 08:30:14',
-          role: 'UPLOADER',
-          action: '正式送出審核 (B2611-01)',
-          template: 'UPSKILL',
-          orgSummary: 'VH1 / Shoe / VH1-F1 / Line 01',
-          fileName: 'VH1_UpSkill_20261127.xlsx',
-          rowSummary: '2 人 / 3 筆 (通過 3)',
-          status: '已送出至 SITE 審核',
-          records: [
-            { emp_id: 'V10293', emp_name: 'Nguyễn Văn An', tr_code: 'TPS2_01', process: '電腦針車鞋面縫製', start_date: '2026/11/20', end_date: '2026/11/26', trainer: 'Trần Thị Mai', score: '0.95', proficiency_level: 'L3', valid: true },
-            { emp_id: 'V10293', emp_name: 'Nguyễn Văn An', tr_code: 'TPS2_04', process: '高周波壓印', start_date: '2026/11/20', end_date: '2026/11/26', trainer: 'Trần Thị Mai', score: '0.92', proficiency_level: 'L3', valid: true },
-            { emp_id: 'V10418', emp_name: 'Lê Thị Hương', tr_code: 'TPS1_01', process: '自動裁斷機操作', start_date: '2026/11/21', end_date: '2026/11/26', trainer: 'Phạm Văn Hùng', score: '0.88', proficiency_level: 'L2', valid: true }
-          ]
-        },
-        {
           logId: 'LOG-261127-002',
           timestamp: '2026/11/27 09:15:42',
-          role: 'UPLOADER',
-          action: '正式送出審核 (B2611-02)',
+          role: 'UPLOADER_VH1',
+          action: '正式送出審核',
           template: 'NEW_WORKER',
           orgSummary: 'VH1 / Bottom / VH1-F2 / Bottom 02',
           fileName: 'VH1_NewWorker_20261127.xlsx',
           rowSummary: '1 人 / 1 筆 (通過 1)',
           status: '已送出至 SITE 審核',
           records: [
-            { emp_id: 'V10882', emp_name: 'Đặng Minh Tuấn', tr_code: 'TPS4_01', process: '大底打粗與塗膠', start_date: '2026/11/18', end_date: '2026/11/25', trainer: 'Võ Thị Lan', score: '0.90', proficiency_level: 'L2', valid: true }
+            { emp_id: 'V10882', emp_name: 'Đặng Minh Tuấn', tr_code: 'TPS4_01', process: '大底打粗與塗膠', start_date: '2026/11/18', end_date: '2026/11/25', trainer: 'Võ Thị Lan', score: '0.75', proficiency_level: 'L2', valid: true }
+          ]
+        },
+        {
+          logId: 'LOG-261127-001',
+          timestamp: '2026/11/27 08:30:14',
+          role: 'UPLOADER_VH1',
+          action: '正式送出審核',
+          template: 'UPSKILL',
+          orgSummary: 'VH1 / Shoe / VH1-F1 / Line 01',
+          fileName: 'VH1_UpSkill_20261127.xlsx',
+          rowSummary: '2 人 / 3 筆 (通過 3)',
+          status: '已送出至 SITE 審核',
+          records: [
+            { emp_id: 'V10293', emp_name: 'Nguyễn Văn An', tr_code: 'TPS2_01', process: '電腦針車鞋面縫製', start_date: '2026/11/20', end_date: '2026/11/26', trainer: 'Trần Thị Mai', score: '1.00', proficiency_level: 'L3', valid: true },
+            { emp_id: 'V10293', emp_name: 'Nguyễn Văn An', tr_code: 'TPS2_04', process: '高周波壓印', start_date: '2026/11/20', end_date: '2026/11/26', trainer: 'Trần Thị Mai', score: '0.75', proficiency_level: 'L3', valid: true },
+            { emp_id: 'V10418', emp_name: 'Lê Thị Hương', tr_code: 'TPS1_01', process: '自動裁斷機操作', start_date: '2026/11/21', end_date: '2026/11/26', trainer: 'Phạm Văn Hùng', score: '0.75', proficiency_level: 'L2', valid: true }
           ]
         }
       ];
     }
     let UPLOAD_LOGS = loadUploadLogs();
     let currentModalLogId = null;
+    let currentPendingUploadLogId = null;
 
     function formatDisplayTimestamp(ts) {
       const s = String(ts ?? '').trim();
@@ -1599,7 +1632,7 @@
       return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
-    function recordUploadLog({ action, fileName, rows, status }) {
+    function recordUploadLog({ action, fileName, rows, status, updateLogId = null }) {
       const org = getSelectedOrgObj();
       const first = (rows && rows[0]) || {};
       const resolvedSite = resolveUploadSite(org, first, fileName);
@@ -1612,39 +1645,66 @@
       const uniqEmp = new Set(validList.map(r => r.emp_id)).size;
       const rowSummary = `${uniqEmp} 人 / ${(rows || []).length} 筆 (通過 ${validList.length}${errCount > 0 ? ` / 異常 ${errCount}` : ''})`;
 
-      const nowObj = new Date();
-      const pad2 = n => String(n).padStart(2, '0');
-      const stampCode = `${String(nowObj.getFullYear()).slice(2)}${pad2(nowObj.getMonth() + 1)}${pad2(nowObj.getDate())}-${pad2(nowObj.getHours())}${pad2(nowObj.getMinutes())}${pad2(nowObj.getSeconds())}-${String(Math.floor(Math.random() * 900) + 100)}`;
-      const entry = {
-        logId: `LOG-${stampCode}`,
-        timestamp: getFormattedNow(),
-        role: currentRole,
-        action,
-        template: selectedTemplate,
-        orgSummary,
-        fileName: fileName || '未命名檔案',
-        rowSummary,
-        status,
-        records: (rows || []).map(r => ({
-          emp_id: r.emp_id || '',
-          emp_name: r.emp_name || r.name || '',
-          tr_code: r.tr_code || '',
-          process: r.process || '',
-          start_date: r.start_date || '',
-          end_date: r.end_date || '',
-          trainer: r.trainer || '',
-          score: r.score || '',
-          proficiency_level: r.proficiency_level || r.level || '',
-          valid: r.valid !== false,
-          errorMsg: r.errorMsg || ''
-        }))
-      };
-      UPLOAD_LOGS.unshift(entry);
+      const mappedRecords = (rows || []).map(r => ({
+        emp_id: r.emp_id || '',
+        emp_name: r.emp_name || r.name || '',
+        tr_code: r.tr_code || '',
+        process: r.process || '',
+        start_date: r.start_date || '',
+        end_date: r.end_date || '',
+        trainer: r.trainer || '',
+        score: r.score || '',
+        proficiency_level: r.proficiency_level || r.level || '',
+        valid: r.valid !== false,
+        errorMsg: r.errorMsg || ''
+      }));
+
+      let entry = null;
+      if (updateLogId) {
+        const existingIdx = UPLOAD_LOGS.findIndex(l => l.logId === updateLogId);
+        if (existingIdx >= 0) {
+          entry = UPLOAD_LOGS[existingIdx];
+          entry.timestamp = getFormattedNow();
+          entry.role = currentRole;
+          entry.action = action;
+          entry.template = selectedTemplate;
+          entry.orgSummary = orgSummary;
+          entry.fileName = fileName || entry.fileName || '未命名檔案';
+          entry.rowSummary = rowSummary;
+          entry.status = status;
+          entry.records = mappedRecords;
+          if (existingIdx > 0) {
+            UPLOAD_LOGS.splice(existingIdx, 1);
+            UPLOAD_LOGS.unshift(entry);
+          }
+        }
+      }
+
+      if (!entry) {
+        const nowObj = new Date();
+        const pad2 = n => String(n).padStart(2, '0');
+        const stampCode = `${String(nowObj.getFullYear()).slice(2)}${pad2(nowObj.getMonth() + 1)}${pad2(nowObj.getDate())}-${pad2(nowObj.getHours())}${pad2(nowObj.getMinutes())}${pad2(nowObj.getSeconds())}-${String(Math.floor(Math.random() * 900) + 100)}`;
+        entry = {
+          logId: `LOG-${stampCode}`,
+          timestamp: getFormattedNow(),
+          role: currentRole,
+          action,
+          template: selectedTemplate,
+          orgSummary,
+          fileName: fileName || '未命名檔案',
+          rowSummary,
+          status,
+          records: mappedRecords
+        };
+        UPLOAD_LOGS.unshift(entry);
+      }
+
       try {
         localStorage.setItem(UPLOAD_LOG_STORAGE_KEY, JSON.stringify(UPLOAD_LOGS));
       } catch (e) {}
       renderUploadLogs();
       pushLogToSupabase(entry);
+      return entry.logId;
     }
 
     function getModalRecordTarget() {
@@ -1659,6 +1719,7 @@
         isBatchHistory: true,
         timestamp: batch.uploadTime,
         ttsSyncTime: batch.ttsSyncTime || '',
+        approvedBy: batch.status !== 'NOT_UPLOADED' ? (batch.approvedBy || '') : '',
         role: batch.site,
         action: `${batch.status}${batch.txCode ? ` (${batch.txCode})` : ''}`,
         template: batch.template,
@@ -1684,18 +1745,19 @@
       currentModalLogId = batchId;
       const target = getModalRecordTarget();
       if (!target) return;
-      const prefix = currentLang === 'en' ? 'Import History Batch Detail — ' : currentLang === 'vi' ? 'Chi Tiết Lịch Sử Nhập Lô — ' : '歷史匯入紀錄明細 — ';
-      document.getElementById('log-modal-title').textContent = `${prefix}${target.logId}`;
+      const titleText = currentLang === 'en' ? 'Import History Detail' : currentLang === 'vi' ? 'Chi Tiết Lịch Sử Nhập Dữ Liệu' : '歷史匯入紀錄明細';
+      document.getElementById('log-modal-title').textContent = `${titleText} — ${target.orgSummary}`;
       const tsDisplay = formatDisplayTimestamp(target.timestamp);
       const syncTimeText = target.ttsSyncTime ? formatDisplayTimestamp(target.ttsSyncTime) : (currentLang === 'en' ? 'Not Uploaded Yet' : currentLang === 'vi' ? 'Chưa tải lên' : '尚未拋轉');
+      const approverText = target.approvedBy ? formatRoleDisplayName(target.approvedBy) : (currentLang === 'en' ? '(Unassigned)' : currentLang === 'vi' ? '(Chưa xử lý)' : '（尚未處理）');
       if (currentLang === 'en') {
-        document.getElementById('log-modal-subtitle').textContent = `Import Time: ${tsDisplay} ｜ TTS Upload Time: ${syncTimeText} ｜ Site: ${target.role} ｜ TTS Status: ${target.action}`;
+        document.getElementById('log-modal-subtitle').textContent = `Import Time: ${tsDisplay} ｜ TTS Upload Time: ${syncTimeText} ｜ Action Role: ${approverText}`;
         document.getElementById('log-modal-meta').textContent = `Template: [${target.template}] ｜ Organization: ${target.orgSummary} ｜ Stats: ${target.rowSummary}`;
       } else if (currentLang === 'vi') {
-        document.getElementById('log-modal-subtitle').textContent = `Thời gian nhập: ${tsDisplay} ｜ Thời gian tải lên TTS: ${syncTimeText} ｜ Nhà máy: ${target.role} ｜ Trạng thái TTS: ${target.action}`;
+        document.getElementById('log-modal-subtitle').textContent = `Thời gian nhập: ${tsDisplay} ｜ Thời gian tải lên TTS: ${syncTimeText} ｜ Vai trò xử lý: ${approverText}`;
         document.getElementById('log-modal-meta').textContent = `Mẫu biểu: [${target.template}] ｜ Tổ chức: ${target.orgSummary} ｜ Thống kê: ${target.rowSummary}`;
       } else {
-        document.getElementById('log-modal-subtitle').textContent = `匯入時間：${tsDisplay} ｜ TTS 拋轉成功時間：${syncTimeText} ｜ 歸屬廠別：${target.role} ｜ TTS 狀態：${target.action}`;
+        document.getElementById('log-modal-subtitle').textContent = `匯入時間：${tsDisplay} ｜ TTS 拋轉成功時間：${syncTimeText} ｜ 操作角色：${approverText}`;
         document.getElementById('log-modal-meta').textContent = `評估範本：[${target.template}] ｜ 歸屬組織：${target.orgSummary} ｜ 統計：${target.rowSummary}`;
       }
       document.getElementById('log-modal-search').value = '';
@@ -1833,16 +1895,17 @@
         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">${t('logEmptyHint')}</td></tr>`;
         return;
       }
-      tbody.innerHTML = visibleLogs.map(log => {
+      tbody.innerHTML = visibleLogs.map((log, idx) => {
+        const seqNo = visibleLogs.length - idx;
         const isSubmit = String(log.action).includes('送出') || String(log.action).includes('Submit');
         const actText = formatLogActionText(log.action);
         const sumText = formatLogRowSummaryText(log);
         const statText = formatLogStatusText(log.status);
         return `
           <tr onclick="openUploadLogModal('${escapeHtml(log.logId)}')" class="cursor-pointer hover:bg-blue-50/50 transition">
-            <td class="px-3 py-2 font-mono font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(log.logId)}</td>
+            <td class="px-3 py-2 text-center font-mono font-bold text-slate-700 whitespace-nowrap">${seqNo}</td>
             <td class="px-3 py-2 font-mono font-bold text-blue-700 whitespace-nowrap">${escapeHtml(formatDisplayTimestamp(log.timestamp))}</td>
-            <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${escapeHtml(log.role)}</span></td>
+            <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${escapeHtml(formatRoleDisplayName(log.role))}</span></td>
             <td class="px-3 py-2 whitespace-nowrap font-semibold ${isSubmit ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(actText)}</td>
             <td class="px-3 py-2 whitespace-nowrap"><span class="font-semibold text-amber-700">[${escapeHtml(log.template)}]</span> ${escapeHtml(log.orgSummary)}</td>
             <td class="px-3 py-2 text-right whitespace-nowrap font-medium">${escapeHtml(sumText)}</td>
@@ -1866,10 +1929,10 @@
         showToast(t('toastNoLogExport'), 'warning');
         return;
       }
-      const rows = UPLOAD_LOGS.map(l => ({
-        'Log ID': l.logId,
+      const rows = UPLOAD_LOGS.map((l, idx) => ({
+        'No.': UPLOAD_LOGS.length - idx,
         'Timestamp': formatDisplayTimestamp(l.timestamp),
-        'Role': l.role,
+        'Role': formatRoleDisplayName(l.role),
         'Action': formatLogActionText(l.action),
         'Template': l.template,
         'Organization': l.orgSummary,
@@ -2498,7 +2561,8 @@
       { subCategory: 'TPS15', code: 'TPS15_12', nameEn: 'Trimming machine', nameCn: '修邊機', nameVn: 'Xén biên máy', active: true }
     ];
 
-    let BATCH_LEDGER = [
+    const BATCH_LEDGER_STORAGE_KEY = 'SKILL_MATRIX_BATCH_LEDGER_V1';
+    const DEFAULT_BATCH_LEDGER = [
       {
         id: 'B2611-01',
         site: 'VH1',
@@ -2508,13 +2572,14 @@
         template: 'UPSKILL',
         uploadTime: '2026/11/27 08:30:14',
         ttsSyncTime: '',
+        approvedBy: '',
         status: 'NOT_UPLOADED',
         txCode: '',
         checked: true,
         rows: [
-          { emp_id: 'V10293', name: 'Nguyễn Văn An', tr_code: 'TPS2_01', process: '電腦針車鞋面縫製', start_date: '2026/11/20', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Trần Thị Mai', score: '0.95', level: 'L3' },
-          { emp_id: 'V10293', name: 'Nguyễn Văn An', tr_code: 'TPS2_04', process: '高周波壓印', start_date: '2026/11/20', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Trần Thị Mai', score: '0.92', level: 'L3' },
-          { emp_id: 'V10418', name: 'Lê Thị Hương', tr_code: 'TPS1_01', process: '自動裁斷機操作', start_date: '2026/11/21', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Phạm Văn Hùng', score: '0.88', level: 'L2' }
+          { emp_id: 'V10293', name: 'Nguyễn Văn An', tr_code: 'TPS2_01', process: '電腦針車鞋面縫製', start_date: '2026/11/20', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Trần Thị Mai', score: '1.00', level: 'L3' },
+          { emp_id: 'V10293', name: 'Nguyễn Văn An', tr_code: 'TPS2_04', process: '高周波壓印', start_date: '2026/11/20', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Trần Thị Mai', score: '0.75', level: 'L3' },
+          { emp_id: 'V10418', name: 'Lê Thị Hương', tr_code: 'TPS1_01', process: '自動裁斷機操作', start_date: '2026/11/21', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Phạm Văn Hùng', score: '0.75', level: 'L2' }
         ]
       },
       {
@@ -2526,11 +2591,12 @@
         template: 'NEW_WORKER',
         uploadTime: '2026/11/27 09:15:42',
         ttsSyncTime: '2026/11/27 09:22:18',
+        approvedBy: 'SITE_VH1',
         status: 'SUCCESS',
         txCode: 'TX-88412',
         checked: true,
         rows: [
-          { emp_id: 'V10882', name: 'Đặng Minh Tuấn', tr_code: 'TPS4_01', process: '大底打粗與塗膠', start_date: '2026/11/18', end_date: '2026/11/25', start_time: '08:00', end_time: '17:00', trainer: 'Võ Thị Lan', score: '0.90', level: 'L2' }
+          { emp_id: 'V10882', name: 'Đặng Minh Tuấn', tr_code: 'TPS4_01', process: '大底打粗與塗膠', start_date: '2026/11/18', end_date: '2026/11/25', start_time: '08:00', end_time: '17:00', trainer: 'Võ Thị Lan', score: '0.75', level: 'L2' }
         ]
       },
       {
@@ -2542,14 +2608,34 @@
         template: 'CUTTING_DIE',
         uploadTime: '2026/11/27 09:40:05',
         ttsSyncTime: '',
+        approvedBy: 'SITE_VH2',
         status: 'FAILED',
         txCode: 'ERR-TIMEOUT (TTS API)',
         checked: false,
         rows: [
-          { emp_id: 'V20511', name: 'Bùi Thị Ngọc', tr_code: 'TPS1_05', process: '新斬刀試斬與良率判定', start_date: '2026/11/22', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Ngô Quốc Bảo', score: '0.96', level: 'L4' }
+          { emp_id: 'V20511', name: 'Bùi Thị Ngọc', tr_code: 'TPS1_05', process: '新斬刀試斬與良率判定', start_date: '2026/11/22', end_date: '2026/11/26', start_time: '07:30', end_time: '16:30', trainer: 'Ngô Quốc Bảo', score: '1.00', level: 'L4' }
         ]
       }
     ];
+
+    function loadBatchLedger() {
+      try {
+        const saved = localStorage.getItem(BATCH_LEDGER_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_BATCH_LEDGER));
+    }
+
+    function saveBatchLedger() {
+      try {
+        localStorage.setItem(BATCH_LEDGER_STORAGE_KEY, JSON.stringify(BATCH_LEDGER));
+      } catch (e) {}
+    }
+
+    let BATCH_LEDGER = loadBatchLedger();
 
     const I18N_STORAGE_KEY = 'SKILL_MATRIX_I18N_CUSTOM_V1';
 
@@ -2624,6 +2710,11 @@
         step4LogTitle: '現場資料提供時間 Log 留存紀錄 (Field Data Submission Audit Log)',
         step4LogDesc: '自動留存每次現場上傳檔案、解析檢核與送出審核的精確時間戳記（永久保存於瀏覽器並支援匯出）',
         btnExportLog: '⬇ 匯出 Log 留存 (.xlsx)',
+        thSeqNo: '序號',
+        thApprovedByRole: '操作角色',
+        masterApiBadge: '🔌 保留外部系統串接接口',
+        btnSyncExtOrg: '🔌 串接外部系統同步',
+        btnSyncExtSkill: '🔌 串接外部系統同步',
         thLogId: 'Log 編號',
         thLogTime: '資料提供時間 (Timestamp)',
         thLogRole: '操作角色',
@@ -2811,6 +2902,11 @@
         step4LogTitle: 'Field Data Submission Audit Log',
         step4LogDesc: 'Automatically records exact timestamps for file uploads, validation, and approval submissions (persisted in browser & exportable)',
         btnExportLog: '⬇ Export Audit Log (.xlsx)',
+        thSeqNo: 'No.',
+        thApprovedByRole: 'Action Role',
+        masterApiBadge: '🔌 External API Hook Ready',
+        btnSyncExtOrg: '🔌 Sync External API',
+        btnSyncExtSkill: '🔌 Sync External API',
         thLogId: 'Log ID',
         thLogTime: 'Submission Time (Timestamp)',
         thLogRole: 'Role',
@@ -2998,6 +3094,11 @@
         step4LogTitle: 'Nhật Ký Thời Gian Cung Cấp Dữ Liệu Hiện Trường (Audit Log)',
         step4LogDesc: 'Tự động lưu dấu thời gian chính xác mỗi lần tải tệp, phân tích và gửi duyệt (lưu vĩnh viễn trên trình duyệt & hỗ trợ xuất file)',
         btnExportLog: '⬇ Xuất Nhật Ký Log (.xlsx)',
+        thSeqNo: 'STT',
+        thApprovedByRole: 'Vai trò xử lý',
+        masterApiBadge: '🔌 Sẵn sàng kết nối API ngoài',
+        btnSyncExtOrg: '🔌 Đồng bộ API ngoài',
+        btnSyncExtSkill: '🔌 Đồng bộ API ngoài',
         thLogId: 'Mã Log',
         thLogTime: 'Thời gian cung cấp (Timestamp)',
         thLogRole: 'Vai trò',
@@ -4316,7 +4417,7 @@
           currentLoadedFileMeta = { name: file.name, sheet: sheetName, count: parsed.length };
           renderCurrentFileInfo();
           revalidateAllRows();
-          recordUploadLog({
+          currentPendingUploadLogId = recordUploadLog({
             action: '現場檔案上傳解析',
             fileName: currentLoadedFileName,
             rows: previewRows,
@@ -4536,8 +4637,8 @@
         : (withErrors ? `模擬異常範例_${selectedTemplate}.xlsx` : `模擬正常範例_${selectedTemplate}.xlsx`);
       document.getElementById('current-file-info').textContent = `已載入範例資料：${currentLoadedFileName}（範本：${selectedTemplate}，已過濾無 tr_code 人員，共擷取 ${base.length} 筆）`;
       revalidateAllRows();
-      recordUploadLog({
-        action: '載入測試範例解析',
+      currentPendingUploadLogId = recordUploadLog({
+        action: '現場檔案上傳解析',
         fileName: currentLoadedFileName,
         rows: previewRows,
         status: previewRows.some(r => !r.valid) ? '解析完成（含異常待修正）' : '解析通過（待送出審核）'
@@ -4562,11 +4663,12 @@
         }
       });
       revalidateAllRows();
-      recordUploadLog({
-        action: '一鍵修正異常欄位',
+      currentPendingUploadLogId = recordUploadLog({
+        action: '現場檔案上傳解析',
         fileName: currentLoadedFileName,
         rows: previewRows,
-        status: '異常已修正（待送出審核）'
+        status: '異常已修正（待送出審核）',
+        updateLogId: currentPendingUploadLogId
       });
       showToast('已自動修正異常代碼、日期格式 (YYYY/MM/DD) 與評分範圍！', 'success');
     }
@@ -4576,6 +4678,7 @@
       previewFilterMode = 'ALL';
       currentLoadedFileName = '';
       currentLoadedFileMeta = null;
+      currentPendingUploadLogId = null;
       renderCurrentFileInfo();
       renderPreviewTable();
       showToast(t('toastClearPreview'), 'info');
@@ -4611,6 +4714,7 @@
         template: selectedTemplate,
         uploadTime: submittedTime,
         ttsSyncTime: '',
+        approvedBy: '',
         fileName: currentLoadedFileName || 'Field_Upload.xlsx',
         status: 'NOT_UPLOADED',
         txCode: '',
@@ -4631,19 +4735,22 @@
       };
 
       BATCH_LEDGER.unshift(newBatch);
+      saveBatchLedger();
       pushBatchToSupabase(newBatch);
       recordUploadLog({
-        action: `正式送出審核 (${newBatchId})`,
+        action: '正式送出審核',
         fileName: currentLoadedFileName || 'Field_Upload.xlsx',
         rows: previewRows,
-        status: '已送出至 SITE 審核'
+        status: '已送出至 SITE 審核',
+        updateLogId: currentPendingUploadLogId
       });
+      currentPendingUploadLogId = null;
       clearPreviewData();
       const submitMsg = currentLang === 'en'
-        ? `Batch ${newBatch.id} submitted to ${site} SITE Head for approval and logged!`
+        ? `Submitted to ${site} SITE Head for approval and logged!`
         : currentLang === 'vi'
-          ? `Lô ${newBatch.id} đã được gửi Trưởng SITE ${site} phê duyệt và lưu nhật ký Log!`
-          : `批次 ${newBatch.id} 已成功送出至 ${site} SITE 總負責人查閱審核，並留存提供時間 Log！`;
+          ? `Đã gửi Trưởng SITE ${site} phê duyệt và lưu nhật ký Log!`
+          : `已成功送出至 ${site} SITE 總負責人查閱審核，並留存提供時間 Log！`;
       showToast(submitMsg, 'success');
       if (currentRole.startsWith('UPLOADER_')) {
         switchTab('history');
@@ -4665,27 +4772,34 @@
       const tbody = document.getElementById('approval-tbody');
       const list = getVisibleBatches();
 
-      tbody.innerHTML = list.map(b => {
+      tbody.innerHTML = list.map((b, idx) => {
+        const seqNo = list.length - idx;
         const uniqueEmp = new Set(b.rows.map(r => r.emp_id)).size;
         let badge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${t('badgeNotUploaded')}</span>`;
         if (b.status === 'SYNCING') badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">${t('badgeSyncing')}</span>`;
-        if (b.status === 'SUCCESS') badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${t('badgeSuccess')} (${b.txCode})</span>`;
-        if (b.status === 'FAILED') badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">${t('badgeFailed')} (${b.txCode})</span>`;
+        if (b.status === 'SUCCESS') badge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${t('badgeSuccess')} (${escapeHtml(b.txCode)})</span>`;
+        if (b.status === 'FAILED') badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">${t('badgeFailed')} (${escapeHtml(b.txCode)})</span>`;
+
+        const showApprover = b.status !== 'NOT_UPLOADED' && String(b.approvedBy || '').trim() !== '';
+        const approverCell = showApprover
+          ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatRoleDisplayName(b.approvedBy))}</span>`
+          : '';
 
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-center">
-              <input type="checkbox" ${b.checked ? 'checked' : ''} onchange="toggleBatchCheck('${b.id}', this.checked)" />
+              <input type="checkbox" ${b.checked ? 'checked' : ''} onchange="toggleBatchCheck('${escapeHtml(b.id)}', this.checked)" />
             </td>
-            <td class="px-3 py-2.5 font-bold text-slate-900">${b.id}</td>
-            <td class="px-3 py-2.5">${b.site} / ${b.dept} / ${b.factory} (${b.building})</td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${b.template}</span></td>
+            <td class="px-3 py-2.5 text-center font-mono font-bold text-slate-700 whitespace-nowrap">${seqNo}</td>
+            <td class="px-3 py-2.5">${escapeHtml(b.site)} / ${escapeHtml(b.dept)} / ${escapeHtml(b.factory)} (${escapeHtml(b.building)})</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${escapeHtml(b.template)}</span></td>
             <td class="px-3 py-2.5 text-right font-semibold text-blue-700">${uniqueEmp}</td>
             <td class="px-3 py-2.5 text-right font-semibold text-emerald-700">${b.rows.length}</td>
-            <td class="px-3 py-2.5">${badge}</td>
-            <td class="px-3 py-2.5 text-center space-x-1">
-              <button onclick="openDualTableModal('${b.id}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">${t('btnDualPreview')}</button>
-              ${b.status === 'FAILED' ? `<button onclick="retrySingleBatch('${b.id}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">${t('btnRetry')}</button>` : ''}
+            <td class="px-3 py-2.5 whitespace-nowrap">${badge}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${approverCell}</td>
+            <td class="px-3 py-2.5 text-center space-x-1 whitespace-nowrap">
+              <button onclick="openDualTableModal('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">${t('btnDualPreview')}</button>
+              ${b.status === 'FAILED' ? `<button onclick="retrySingleBatch('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">${t('btnRetry')}</button>` : ''}
             </td>
           </tr>
         `;
@@ -4754,7 +4868,10 @@
         showToast(t('toastSelectPendingBatch'), 'warning');
         return;
       }
-      targets.forEach(b => { b.status = 'SYNCING'; });
+      targets.forEach(b => {
+        b.status = 'SYNCING';
+        b.approvedBy = currentRole;
+      });
       renderApprovalDashboard();
       setTimeout(() => {
         const syncedNow = getFormattedNow();
@@ -4762,8 +4879,10 @@
           b.status = 'SUCCESS';
           b.txCode = `TX-${Math.floor(88500 + Math.random() * 400) + idx}`;
           b.ttsSyncTime = syncedNow;
+          b.approvedBy = b.approvedBy || currentRole;
           updateBatchInSupabase(b);
         });
+        saveBatchLedger();
         renderApprovalDashboard();
         renderHistoryLedger();
         const msg = currentLang === 'en'
@@ -4779,19 +4898,22 @@
       const b = BATCH_LEDGER.find(x => x.id === id);
       if (!b) return;
       b.status = 'SYNCING';
+      b.approvedBy = currentRole;
       renderApprovalDashboard();
       setTimeout(() => {
         b.status = 'SUCCESS';
         b.txCode = `TX-${Math.floor(89000 + Math.random() * 900)}`;
         b.ttsSyncTime = getFormattedNow();
+        b.approvedBy = b.approvedBy || currentRole;
+        saveBatchLedger();
         updateBatchInSupabase(b);
         renderApprovalDashboard();
         renderHistoryLedger();
         const msg = currentLang === 'en'
-          ? `Batch ${id} re-uploaded successfully!`
+          ? `Re-uploaded successfully!`
           : currentLang === 'vi'
-            ? `Đồng bộ lại lô ${id} thành công!`
-            : `批次 ${id} 補傳成功！`;
+            ? `Tải lên lại thành công!`
+            : `補傳至 TTS 成功！`;
         showToast(msg, 'success');
       }, 500);
     }
@@ -4887,7 +5009,8 @@
       let list = getVisibleBatches();
       if (siteFilter !== 'ALL') list = list.filter(b => b.site === siteFilter);
 
-      tbody.innerHTML = list.map(b => {
+      tbody.innerHTML = list.map((b, idx) => {
+        const seqNo = list.length - idx;
         const uniqueEmp = new Set(b.rows.map(r => r.emp_id)).size;
         let badge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${t('badgeNotUploaded')}</span>`;
         if (b.status === 'SYNCING') badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">${t('badgeSyncing')}</span>`;
@@ -4898,14 +5021,20 @@
           ? `<span class="font-mono font-semibold text-emerald-700">${escapeHtml(formatDisplayTimestamp(b.ttsSyncTime))}</span>`
           : `<span class="font-mono text-slate-400">—</span>`;
 
+        const showApprover = b.status !== 'NOT_UPLOADED' && String(b.approvedBy || '').trim() !== '';
+        const approverCell = showApprover
+          ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(formatRoleDisplayName(b.approvedBy))}</span>`
+          : '';
+
         return `
           <tr onclick="openHistoryBatchModal('${escapeHtml(b.id)}')" class="cursor-pointer hover:bg-blue-50/50 transition">
-            <td class="px-3 py-2.5 font-bold text-blue-700 whitespace-nowrap">${escapeHtml(b.id)}</td>
+            <td class="px-3 py-2.5 text-center font-mono font-bold text-slate-700 whitespace-nowrap">${seqNo}</td>
             <td class="px-3 py-2.5 text-slate-600 font-mono whitespace-nowrap">${escapeHtml(formatDisplayTimestamp(b.uploadTime))}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">${syncTimeCell}</td>
             <td class="px-3 py-2.5 whitespace-nowrap"><span class="font-semibold text-amber-700">[${escapeHtml(b.template)}]</span> ${escapeHtml(b.site)} / ${escapeHtml(b.dept)} / ${escapeHtml(b.factory)} (${escapeHtml(b.building)})</td>
             <td class="px-3 py-2.5 text-right font-semibold whitespace-nowrap">${uniqueEmp} ${t('unitPeople')} / ${b.rows.length} ${t('unitSkills')}</td>
             <td class="px-3 py-2.5 font-semibold whitespace-nowrap">${badge}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${approverCell}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap">
               <button type="button" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold transition">
                 ${t('btnViewLogModal')}
@@ -4916,7 +5045,86 @@
       }).join('');
     }
 
-    // ==================== 7. Tab 4: 基礎資料維護 ====================
+    // ==================== 7. Tab 4: 基礎資料維護（含外部系統串接保留接口） ====================
+    // 【保留給 IT 部門串接 HR / ERP / TTS 基礎資料 API 之標準接口】
+    window.MASTER_DATA_API_CONFIG = {
+      orgMasterEndpoint: '',    // 例：'/api/master/org-hierarchy'  預期回傳 [{ site, factory, category, building }]
+      skillMasterEndpoint: '',  // 例：'/api/master/skill-codes'    預期回傳 [{ subCat, code, nameEn, nameCn, nameVn, active }]
+      authHeaderBuilder: null   // 例：() => ({ Authorization: 'Bearer ...' })，由 IT SSO 整合注入
+    };
+
+    async function syncOrgMasterFromSystem() {
+      const cfg = window.MASTER_DATA_API_CONFIG || {};
+      if (!cfg.orgMasterEndpoint) {
+        const msg = currentLang === 'en'
+          ? 'External Organization Master API endpoint is not configured yet (reserved for IT integration). Currently running in standalone mode.'
+          : currentLang === 'vi'
+            ? 'Chưa cấu hình API danh mục tổ chức ngoài (dành riêng cho IT tích hợp). Hiện đang chạy chế độ độc lập.'
+            : '尚未設定外部組織主檔 API 接口（已保留給 IT 串接 HR / ERP 系統），目前維持獨立維護模式。';
+        showToast(msg, 'info');
+        return false;
+      }
+      try {
+        const headers = typeof cfg.authHeaderBuilder === 'function' ? cfg.authHeaderBuilder() : {};
+        const resp = await fetch(cfg.orgMasterEndpoint, { headers });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Empty payload');
+        const normalized = data.map(r => ({
+          site: String(r.site ?? '').trim(),
+          factory: String(r.factory ?? '').trim(),
+          category: String(r.category ?? r.dept ?? '').trim(),
+          building: String(r.building ?? '').trim()
+        })).filter(r => r.site && r.factory && r.category && r.building);
+        if (normalized.length === 0) throw new Error('Invalid schema');
+        ORG_HIERARCHY_MASTER = normalized;
+        try { localStorage.setItem(ORG_STORAGE_KEY, JSON.stringify(ORG_HIERARCHY_MASTER)); } catch (e) {}
+        renderMasterTables();
+        populateSiteDropdown();
+        showToast(`已從外部系統同步 ${normalized.length} 筆四級組織主檔`, 'success');
+        return true;
+      } catch (err) {
+        showToast(`外部組織主檔同步失敗：${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    async function syncSkillMasterFromSystem() {
+      const cfg = window.MASTER_DATA_API_CONFIG || {};
+      if (!cfg.skillMasterEndpoint) {
+        const msg = currentLang === 'en'
+          ? 'External Skill Master API endpoint is not configured yet (reserved for IT integration). Currently running in standalone mode.'
+          : currentLang === 'vi'
+            ? 'Chưa cấu hình API danh mục kỹ năng ngoài (dành riêng cho IT tích hợp). Hiện đang chạy chế độ độc lập.'
+            : '尚未設定外部技能主檔 API 接口（已保留給 IT 串接 TTS / HRD 系統），目前維持獨立維護模式。';
+        showToast(msg, 'info');
+        return false;
+      }
+      try {
+        const headers = typeof cfg.authHeaderBuilder === 'function' ? cfg.authHeaderBuilder() : {};
+        const resp = await fetch(cfg.skillMasterEndpoint, { headers });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Empty payload');
+        const normalized = data.map(r => ({
+          subCat: String(r.subCat ?? r.sub_category ?? 'EXT').trim(),
+          code: String(r.code ?? r.tr_code ?? '').trim(),
+          nameEn: String(r.nameEn ?? r.name_en ?? '').trim(),
+          nameCn: String(r.nameCn ?? r.name_cn ?? '').trim(),
+          nameVn: String(r.nameVn ?? r.name_vn ?? '').trim(),
+          active: r.active !== false
+        })).filter(r => r.code);
+        if (normalized.length === 0) throw new Error('Invalid schema');
+        SKILL_MASTER = normalized;
+        renderMasterTables();
+        if (previewRows.length > 0) revalidateAllRows();
+        showToast(`已從外部系統同步 ${normalized.length} 筆標準技能代碼`, 'success');
+        return true;
+      } catch (err) {
+        showToast(`外部技能主檔同步失敗：${err.message}`, 'error');
+        return false;
+      }
+    }
     function renderMasterTables() {
       const orgTbody = document.getElementById('org-master-tbody');
       if (ORG_HIERARCHY_MASTER.length === 0) {
@@ -5429,8 +5637,9 @@
       }
     }
 
-    function mapDbRowToBatch(row, prevCheckedMap) {
+    function mapDbRowToBatch(row, prevCheckedMap, prevApproverMap) {
       const prevChecked = prevCheckedMap && prevCheckedMap.has(row.id) ? prevCheckedMap.get(row.id) : (row.status === 'NOT_UPLOADED');
+      const fallbackApprover = prevApproverMap && prevApproverMap.has(row.id) ? prevApproverMap.get(row.id) : '';
       return {
         id: row.id,
         site: row.site || 'VH1',
@@ -5440,6 +5649,7 @@
         template: row.template || 'UPSKILL',
         uploadTime: row.upload_time || '',
         ttsSyncTime: row.tts_sync_time || '',
+        approvedBy: row.approved_by || fallbackApprover || '',
         fileName: row.file_name || '',
         status: row.status || 'NOT_UPLOADED',
         txCode: row.tx_code || '',
@@ -5490,12 +5700,14 @@
         updateCloudSyncBadge();
 
         const prevCheckedMap = new Map(BATCH_LEDGER.map(b => [b.id, b.checked]));
-        const cloudBatches = (batchRes.data || []).map(r => mapDbRowToBatch(r, prevCheckedMap));
+        const prevApproverMap = new Map(BATCH_LEDGER.map(b => [b.id, b.approvedBy || '']));
+        const cloudBatches = (batchRes.data || []).map(r => mapDbRowToBatch(r, prevCheckedMap, prevApproverMap));
         const cloudLogs = (logRes.data || []).map(mapDbRowToLog);
 
         // 若雲端已有資料則以雲端為準；若雲端為空且第一次連線，保留現有資料以便即時檢視
         if (cloudBatches.length > 0) {
           BATCH_LEDGER = cloudBatches;
+          saveBatchLedger();
         }
         if (cloudLogs.length > 0) {
           UPLOAD_LOGS = cloudLogs;
@@ -5530,7 +5742,7 @@
     async function pushBatchToSupabase(batch) {
       if (!sbClient) return;
       try {
-        const payload = {
+        const basePayload = {
           id: batch.id,
           site: batch.site,
           dept: batch.dept,
@@ -5544,7 +5756,10 @@
           tx_code: batch.txCode || '',
           rows: batch.rows || []
         };
-        let { error } = await sbClient.from('sm_batches').upsert(payload, { onConflict: 'id' });
+        let { error } = await sbClient.from('sm_batches').upsert({ ...basePayload, approved_by: batch.approvedBy || '' }, { onConflict: 'id' });
+        if (error && (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('approved_by'))) {
+          ({ error } = await sbClient.from('sm_batches').upsert(basePayload, { onConflict: 'id' }));
+        }
         if (error) {
           if (error.code === '42501') {
             cloudSyncState = 'PERMISSION_ERR';
@@ -5558,26 +5773,7 @@
     }
 
     async function updateBatchInSupabase(batch) {
-      if (!sbClient) return;
-      try {
-        const { error } = await sbClient.from('sm_batches').upsert({
-          id: batch.id,
-          site: batch.site,
-          dept: batch.dept,
-          factory: batch.factory,
-          building: batch.building,
-          template: batch.template,
-          upload_time: batch.uploadTime,
-          tts_sync_time: batch.ttsSyncTime || '',
-          file_name: batch.fileName || '',
-          status: batch.status,
-          tx_code: batch.txCode || '',
-          rows: batch.rows || []
-        }, { onConflict: 'id' });
-        if (error) console.warn('Supabase updateBatch error:', error);
-      } catch (e) {
-        console.warn('Supabase updateBatch exception:', e);
-      }
+      return pushBatchToSupabase(batch);
     }
 
     async function pushLogToSupabase(entry) {
